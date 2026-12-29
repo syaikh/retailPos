@@ -54,7 +54,7 @@ func TestBus_MultipleListeners(t *testing.T) {
 
 	_ = bus.Publish(context.Background(), "sale.created", nil)
 
-	for i := 0; i < numListeners; i++ {
+	for i := range numListeners {
 		select {
 		case <-done:
 		case <-time.After(time.Second):
@@ -86,7 +86,7 @@ func TestBus_ListenerErrorDoesNotPanic(t *testing.T) {
 
 	_ = bus.Publish(context.Background(), "sale.created", nil)
 
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		select {
 		case <-done:
 		case <-time.After(time.Second):
@@ -139,7 +139,7 @@ func TestBus_ShutdownDrainsEvents(t *testing.T) {
 
 	bus.Shutdown()
 
-	for i := 0; i < numEvents; i++ {
+	for i := range numEvents {
 		select {
 		case <-done:
 		case <-time.After(time.Second):
@@ -161,7 +161,7 @@ func TestBus_ChannelFullDoesNotBlockPublisher(t *testing.T) {
 		},
 	))
 
-	for i := 0; i < 1100; i++ {
+	for range 1100 {
 		_ = bus.Publish(context.Background(), "sale.created", nil)
 	}
 }
@@ -176,7 +176,7 @@ func TestBus_Publish_ChannelFullReturnsErr(t *testing.T) {
 	defer bus.Shutdown()
 
 	var errCount int
-	for i := 0; i < 1100; i++ {
+	for i := range 1100 {
 		if err := bus.Publish(context.Background(), "sale.created", nil); err != nil {
 			if !errors.Is(err, ErrChannelFull) {
 				t.Fatalf("Publish #%d: unexpected error: %v", i, err)
