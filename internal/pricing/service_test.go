@@ -99,7 +99,7 @@ func TestValidateRule_MaxQtyLessThanMinQty(t *testing.T) {
 func TestValidateRule_CategoryScopedValid(t *testing.T) {
 	r := validRule()
 	r.ProductID = nil
-	r.CategoryID = intPtr(5)
+	r.CategoryID = new(5)
 	err := validateRule(r)
 	assert.NoError(t, err)
 }
@@ -107,7 +107,7 @@ func TestValidateRule_CategoryScopedValid(t *testing.T) {
 func TestValidateRule_BrandScopedValid(t *testing.T) {
 	r := validRule()
 	r.ProductID = nil
-	r.BrandID = intPtr(3)
+	r.BrandID = new(3)
 	err := validateRule(r)
 	assert.NoError(t, err)
 }

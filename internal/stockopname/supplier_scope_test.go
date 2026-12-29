@@ -3,6 +3,7 @@ package stockopname
 import (
 	"context"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -95,12 +96,7 @@ func TestScopeProductIDs_SupplierScopeIsStoreScoped(t *testing.T) {
 		return ids
 	}
 	contains := func(ids []int, want int) bool {
-		for _, id := range ids {
-			if id == want {
-				return true
-			}
-		}
-		return false
+		return slices.Contains(ids, want)
 	}
 
 	t.Run("a store's count excludes another store's supplier terms", func(t *testing.T) {

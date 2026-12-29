@@ -223,7 +223,7 @@ func TestRepository_CreateSession_PersistsLocationID(t *testing.T) {
 		ScopeType:     "location",
 		ScopeID:       int64(locID),
 		LocationID:    &lid,
-		WarehouseID:   intPtr(9803),
+		WarehouseID:   new(9803),
 		BlindCount:    false,
 		Status:        StatusDraft,
 		CreatedBy:     9803,
@@ -349,5 +349,3 @@ func assertGlobalQty(ctx context.Context, t *testing.T, productID, want int) {
 	require.NoError(t, err)
 	assert.Equal(t, want, qty)
 }
-
-func intPtr(v int) *int { return &v }

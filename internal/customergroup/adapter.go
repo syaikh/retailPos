@@ -20,11 +20,11 @@ func (a *adapter) ModuleName() string {
 	return "customer_groups"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	name, _ := row["Name"].(string)
 	if name == "" {
 		return nil, fmt.Errorf("name is required")
@@ -53,7 +53,7 @@ type cgRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *cgRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *cgRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -65,7 +65,7 @@ func (r *cgRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int
 	return result.Inserted, nil
 }
 
-func (r *cgRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *cgRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -77,14 +77,14 @@ func (r *cgRepoAdapter) Update(ctx context.Context, entities []interface{}) (int
 	return result.Updated, nil
 }
 
-func (r *cgRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *cgRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	groups, err := r.repo.GetAllForExport(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(groups))
+	result := make([]map[string]any, len(groups))
 	for i, g := range groups {
-		item := map[string]interface{}{
+		item := map[string]any{
 			"Name":        g.Name,
 			"Description": g.Description,
 			"IsActive":    fmt.Sprintf("%v", g.IsActive),

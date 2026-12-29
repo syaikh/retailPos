@@ -17,7 +17,7 @@ import (
 	"retail-pos-system/internal/permissions"
 )
 
-func setupHandlerTest(t *testing.T) (*gin.Engine, *Handler, int) {
+func setupHandlerTest(_ *testing.T) (*gin.Engine, *Handler, int) {
 	repo := NewRepository(dbPool)
 	bus := eventbus.New()
 	go bus.Run()
@@ -33,7 +33,7 @@ func setupHandlerTest(t *testing.T) (*gin.Engine, *Handler, int) {
 		c.Set("userID", 1)
 		c.Set("username", "testuser")
 		c.Set("role", "manager")
-		c.Set("storeID", intPtr(1))
+		c.Set("storeID", new(1))
 		c.Next()
 	}
 	perm := func(code permissions.Code) gin.HandlerFunc {
@@ -46,19 +46,15 @@ func setupHandlerTest(t *testing.T) (*gin.Engine, *Handler, int) {
 	return r, handler, 1
 }
 
-func intPtr(i int) *int {
-	return &i
-}
-
 func TestHandler_CreateDraft(t *testing.T) {
 	r, _, _ := setupHandlerTest(t)
 	ctx := context.Background()
 	supplierID := insertTestSupplier(ctx, t, "Handler Supplier")
 	prodID := insertTestProduct(ctx, t, "HANDLER-PROD", "Handler Product", 10000, 100)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000},
 		},
 	}
@@ -69,9 +65,9 @@ func TestHandler_CreateDraft(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusCreated, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, "draft", data["status"])
 	assert.Equal(t, float64(40000), data["grand_total"])
 }
@@ -100,9 +96,9 @@ func TestHandler_ConfirmPO(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, "confirmed", data["status"])
 }
 
@@ -160,9 +156,9 @@ func TestHandler_GetPO(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, float64(po.ID), data["id"])
 	assert.Equal(t, "draft", data["status"])
 }
@@ -195,7 +191,7 @@ func TestHandler_ListPOs(t *testing.T) {
 
 	repo := NewRepository(dbPool)
 	userID := 1
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		po := &Order{SupplierID: supplierID, StoreID: 1, Status: StatusDraft, CreatedBy: userID, UpdatedBy: userID}
 		items := []OrderItem{{ProductID: prodID, QtyOrdered: 2, UnitCost: 5000, ProductName: "Handler List", SKU: "HANDLER-LIST"}}
 		tx, _ := repo.BeginTx(ctx)
@@ -209,9 +205,9 @@ func TestHandler_ListPOs(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].([]interface{})
+	data := resp["data"].([]any)
 	assert.GreaterOrEqual(t, len(data), 3)
 	total := resp["total"].(float64)
 	assert.GreaterOrEqual(t, total, float64(3))
@@ -225,9 +221,9 @@ func TestHandler_ListPOs_EmptyResult(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].([]interface{})
+	data := resp["data"].([]any)
 	assert.Empty(t, data)
 }
 
@@ -246,9 +242,9 @@ func TestHandler_UpdateDraft(t *testing.T) {
 	_ = repo.CreatePurchaseOrder(ctx, tx, po, items)
 	_ = tx.Commit(ctx)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"id": 0, "product_id": prodID, "qty_ordered": 10, "unit_cost": 7500},
 		},
 	}
@@ -259,9 +255,9 @@ func TestHandler_UpdateDraft(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, "draft", data["status"])
 }
 
@@ -271,9 +267,9 @@ func TestHandler_UpdateDraft_InvalidID(t *testing.T) {
 	supplierID := insertTestSupplier(ctx, t, "Handler Upd Invalid Supplier")
 	prodID := insertTestProduct(ctx, t, "HANDLER-UPDINV", "Handler Upd Invalid", 10000, 100)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000},
 		},
 	}
@@ -306,9 +302,9 @@ func TestHandler_DeleteDraft(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	assert.True(t, resp["data"].(map[string]interface{})["deleted"].(bool))
+	assert.True(t, resp["data"].(map[string]any)["deleted"].(bool))
 }
 
 func TestHandler_DeleteDraft_NotDraftReturnsConflict(t *testing.T) {
@@ -397,12 +393,12 @@ func TestHandler_GetReceipts(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].([]interface{})
+	data := resp["data"].([]any)
 	require.Len(t, data, 1)
-	rcpt := data[0].(map[string]interface{})
-	assert.Equal(t, float64(5), rcpt["items"].([]interface{})[0].(map[string]interface{})["qty_good"])
+	rcpt := data[0].(map[string]any)
+	assert.Equal(t, float64(5), rcpt["items"].([]any)[0].(map[string]any)["qty_good"])
 }
 
 func TestHandler_GetReceipts_InvalidID(t *testing.T) {
@@ -437,9 +433,9 @@ func TestHandler_CreateGoodsReceipt(t *testing.T) {
 	_ = repo.ConfirmPurchaseOrder(ctx, tx, po.ID, userID, "2026-07-27T10:00:00+07:00")
 	_ = tx.Commit(ctx)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"purchase_order_id": po.ID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"purchase_order_item_id": fetchedPO.Items[0].ID, "qty_good": 7, "qty_damaged": 1},
 		},
 	}
@@ -450,9 +446,9 @@ func TestHandler_CreateGoodsReceipt(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusCreated, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.NotEmpty(t, data["gr_number"])
 }
 
@@ -498,10 +494,10 @@ func TestHandler_CreateGoodsReceipt_StoreFromBody(t *testing.T) {
 	_ = repo.ConfirmPurchaseOrder(ctx, tx, po.ID, 1, "2026-07-27T10:00:00+07:00")
 	_ = tx.Commit(ctx)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"purchase_order_id": po.ID,
 		"store_id":          1,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"purchase_order_item_id": fetchedPO.Items[0].ID, "qty_good": 5, "qty_damaged": 0},
 		},
 	}
@@ -512,9 +508,9 @@ func TestHandler_CreateGoodsReceipt_StoreFromBody(t *testing.T) {
 	r.ServeHTTP(w, reqHTTP)
 
 	assert.Equal(t, http.StatusCreated, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, float64(1), data["store_id"])
 }
 
@@ -552,9 +548,9 @@ func TestHandler_CreateGoodsReceipt_OverReceiveFails(t *testing.T) {
 	_ = repo.ConfirmPurchaseOrder(ctx, tx, po.ID, userID, "2026-07-27T10:00:00+07:00")
 	_ = tx.Commit(ctx)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"purchase_order_id": po.ID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"purchase_order_item_id": fetchedPO.Items[0].ID, "qty_good": 10, "qty_damaged": 0},
 		},
 	}
@@ -587,9 +583,9 @@ func TestHandler_CreateGoodsReceipt_POItemNotFound(t *testing.T) {
 	_ = repo.ConfirmPurchaseOrder(ctx, tx, po.ID, userID, "2026-07-27T10:00:00+07:00")
 	_ = tx.Commit(ctx)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"purchase_order_id": po.ID,
-		"items": []map[string]interface{}{
+		"items": []map[string]any{
 			{"purchase_order_item_id": 99999, "qty_good": 1, "qty_damaged": 0},
 		},
 	}

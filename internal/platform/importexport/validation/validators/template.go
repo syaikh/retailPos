@@ -12,7 +12,7 @@ func (v *TemplateValidator) Name() string {
 	return "template"
 }
 
-func (v *TemplateValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (v *TemplateValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]any, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	if len(rows) == 0 {
 		return nil
 	}
@@ -42,7 +42,7 @@ func (v *TemplateValidator) Validate(_ context.Context, s importexportshared.Mod
 	return errs
 }
 
-func columnNames(row map[string]interface{}) []string {
+func columnNames(row map[string]any) []string {
 	names := make([]string, 0, len(row))
 	for k := range row {
 		names = append(names, k)

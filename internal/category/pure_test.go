@@ -49,7 +49,7 @@ func TestGenerateSlug(t *testing.T) {
 
 func TestGenerateSlug_Truncation(t *testing.T) {
 	long := ""
-	for i := 0; i < 200; i++ {
+	for range 200 {
 		long += "a"
 	}
 	slug := generateSlug(long)
@@ -109,7 +109,7 @@ func TestCategoryMapToEntity(t *testing.T) {
 	a := &adapter{}
 
 	t.Run("valid row", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":        "Electronics",
 			"Slug":        "electronics",
 			"Description": "All electronics",
@@ -128,7 +128,7 @@ func TestCategoryMapToEntity(t *testing.T) {
 	})
 
 	t.Run("empty name", func(t *testing.T) {
-		row := map[string]interface{}{"Name": ""}
+		row := map[string]any{"Name": ""}
 		_, err := a.MapToEntity(context.TODO(), importexportshared.ModuleSchema{}, row)
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "name is required")

@@ -349,7 +349,7 @@ func setupSaleHandlerPerms(svc Service, perms []string) *gin.Engine {
 // setupSaleHandlerUser builds a handler with a configurable userID context
 // value (nil omits the key entirely) so the auth branches of the sale
 // handlers can be exercised.
-func setupSaleHandlerUser(svc Service, auditSvc audit.TxCreator, userID interface{}) *gin.Engine {
+func setupSaleHandlerUser(svc Service, auditSvc audit.TxCreator, userID any) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
 	r.Use(func(c *gin.Context) {
@@ -751,7 +751,7 @@ func TestSaleHandler_GetSalesHistory_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Equal(t, float64(1), resp["total"])
 }
@@ -1074,9 +1074,9 @@ func TestSaleHandler_ListPaymentMethods_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].([]interface{})
+	data := resp["data"].([]any)
 	assert.Equal(t, 2, len(data))
 }
 

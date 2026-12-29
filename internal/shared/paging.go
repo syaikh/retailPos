@@ -48,11 +48,11 @@ func ParseIntParam(s string) (int, error) {
 }
 
 type PaginatedResponse struct {
-	Data       interface{} `json:"data"`
-	Total      int         `json:"total"`
-	Limit      int         `json:"limit"`
-	Offset     int         `json:"offset"`
-	TotalPages int         `json:"total_pages"`
+	Data       any `json:"data"`
+	Total      int `json:"total"`
+	Limit      int `json:"limit"`
+	Offset     int `json:"offset"`
+	TotalPages int `json:"total_pages"`
 	// HasMore is true when at least one row exists beyond this page. For
 	// cursor responses it is set from the authoritative limit+1 probe; for
 	// plain offset responses it is derived from total/limit/offset.
@@ -62,7 +62,7 @@ type PaginatedResponse struct {
 	NextCursor string `json:"next_cursor,omitempty"`
 }
 
-func NewPaginatedResponse(data interface{}, total, limit, offset int) PaginatedResponse {
+func NewPaginatedResponse(data any, total, limit, offset int) PaginatedResponse {
 	totalPages := 0
 	if limit > 0 {
 		totalPages = int(math.Ceil(float64(total) / float64(limit)))

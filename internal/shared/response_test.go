@@ -17,7 +17,7 @@ func init() {
 func TestToJSONMap(t *testing.T) {
 	tests := []struct {
 		name string
-		in   interface{}
+		in   any
 		want int
 	}{
 		{"struct", struct{ Name string }{Name: "test"}, 1},
@@ -61,11 +61,11 @@ func TestJSONSuccess(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200, got %d", w.Code)
 	}
-	var body map[string]interface{}
+	var body map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("failed to unmarshal response: %v", err)
 	}
-	data, ok := body["data"].(map[string]interface{})
+	data, ok := body["data"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected data field, got %v", body)
 	}
@@ -84,11 +84,11 @@ func TestJSONError(t *testing.T) {
 	if w.Code != http.StatusNotFound {
 		t.Errorf("expected 404, got %d", w.Code)
 	}
-	var body map[string]interface{}
+	var body map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("failed to unmarshal response: %v", err)
 	}
-	errObj, ok := body["error"].(map[string]interface{})
+	errObj, ok := body["error"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected error object, got %T: %v", body["error"], body["error"])
 	}
@@ -110,11 +110,11 @@ func TestInternalError(t *testing.T) {
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("expected 500, got %d", w.Code)
 	}
-	var body map[string]interface{}
+	var body map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("failed to unmarshal response: %v", err)
 	}
-	errObj, ok := body["error"].(map[string]interface{})
+	errObj, ok := body["error"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected error object, got %T: %v", body["error"], body["error"])
 	}
@@ -137,7 +137,7 @@ func TestJSONPaginated(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200, got %d", w.Code)
 	}
-	var body map[string]interface{}
+	var body map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("failed to unmarshal response: %v", err)
 	}

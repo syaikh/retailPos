@@ -39,13 +39,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 
 	// Default session count: roughly one per month over the date range.
 	if numSessions <= 0 {
-		numSessions = int(endDate.Sub(startDate).Hours()/24/30) + 1
-		if numSessions < 3 {
-			numSessions = 3
-		}
-		if numSessions > 10 {
-			numSessions = 10
-		}
+		numSessions = min(max(int(endDate.Sub(startDate).Hours()/24/30)+1, 3), 10)
 	}
 
 	// Sync so_seq so session numbers never collide with existing data.
@@ -70,10 +64,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 	storeIDs := getIDs(ctx, db, "stores")
 	categoryIDs := getIDs(ctx, db, "categories")
 
-	totalDays := int(endDate.Sub(startDate).Hours()/24) + 1
-	if totalDays < 1 {
-		totalDays = 1
-	}
+	totalDays := max(int(endDate.Sub(startDate).Hours()/24)+1, 1)
 
 	ref := endDate.In(jakartaTZ)
 
@@ -95,10 +86,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 
 	for i := 0; i < numSessions; i++ {
 		// Spread session dates across the range, oldest first.
-		dayOffset := (i * (totalDays - 1)) / numSessions
-		if dayOffset > totalDays-1 {
-			dayOffset = totalDays - 1
-		}
+		dayOffset := min((i*(totalDays-1))/numSessions, totalDays-1)
 		createdAt := startDate.AddDate(0, 0, dayOffset)
 		createdAt = createdAt.Add(time.Duration(8*3600+randIntn(8*3600)) * time.Second)
 		if createdAt.After(ref) {
@@ -187,10 +175,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 		shuffledCounters := make([]int, len(counterUserIDs))
 		copy(shuffledCounters, counterUserIDs)
 		randShuffle(len(shuffledCounters), func(i, j int) { shuffledCounters[i], shuffledCounters[j] = shuffledCounters[j], shuffledCounters[i] })
-		numCounters := 1 + randIntn(3)
-		if numCounters > len(shuffledCounters) {
-			numCounters = len(shuffledCounters)
-		}
+		numCounters := min(1+randIntn(3), len(shuffledCounters))
 		assignedAt := createdAt.Add(time.Duration(randIntn(3600)+600) * time.Second)
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO stock_opname_assignments (stock_opname_id, user_id, role, assigned_at)
@@ -199,7 +184,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 			_ = tx.Rollback()
 			return fmt.Errorf("insert supervisor assignment: %w", err)
 		}
-		for c := 0; c < numCounters; c++ {
+		for c := range numCounters {
 			if _, err := tx.ExecContext(ctx, `
 				INSERT INTO stock_opname_assignments (stock_opname_id, user_id, role, assigned_at)
 				VALUES ($1,$2,'counter',$3)
@@ -309,10 +294,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 		var allItems []itemRow
 
 		for start := 0; start < len(itemSeeds); start += itemChunk {
-			end := start + itemChunk
-			if end > len(itemSeeds) {
-				end = len(itemSeeds)
-			}
+			end := min(start+itemChunk, len(itemSeeds))
 			chunk := itemSeeds[start:end]
 
 			var sb strings.Builder
@@ -320,7 +302,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 				(stock_opname_id, product_id, opening_qty, expected_qty, physical_qty,
 				 difference_qty, adjustment_qty, status, product_name, sku, barcode, uom_name, created_at, updated_at)
 			VALUES `)
-			args := make([]interface{}, 0, len(chunk)*14)
+			args := make([]any, 0, len(chunk)*14)
 			for j, is := range chunk {
 				if j > 0 {
 					sb.WriteString(", ")
@@ -384,17 +366,14 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 
 		const countChunk = 500
 		for start := 0; start < len(countSeeds); start += countChunk {
-			end := start + countChunk
-			if end > len(countSeeds) {
-				end = len(countSeeds)
-			}
+			end := min(start+countChunk, len(countSeeds))
 			chunk := countSeeds[start:end]
 
 			var sb strings.Builder
 			sb.WriteString(`INSERT INTO stock_opname_counts
 				(stock_opname_item_id, count_sequence, physical_qty, counted_by, counted_at, remarks)
 			VALUES `)
-			args := make([]interface{}, 0, len(chunk)*6)
+			args := make([]any, 0, len(chunk)*6)
 			for j, cs := range chunk {
 				if j > 0 {
 					sb.WriteString(", ")
@@ -455,10 +434,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 
 		const updateChunk = 500
 		for start := 0; start < len(updateSeeds); start += updateChunk {
-			end := start + updateChunk
-			if end > len(updateSeeds) {
-				end = len(updateSeeds)
-			}
+			end := min(start+updateChunk, len(updateSeeds))
 			chunk := updateSeeds[start:end]
 
 			var sb strings.Builder
@@ -466,7 +442,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 				expected_qty = v.expected_qty, difference_qty = v.difference_qty,
 				adjustment_qty = v.difference_qty, updated_at = NOW()
 				FROM (VALUES `)
-			args := make([]interface{}, 0, len(chunk)*3)
+			args := make([]any, 0, len(chunk)*3)
 			for j, us := range chunk {
 				if j > 0 {
 					sb.WriteString(", ")
@@ -505,15 +481,12 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 			// Batch product_stock updates
 			const stockChunk = 500
 			for start := 0; start < len(stockDeltas); start += stockChunk {
-				end := start + stockChunk
-				if end > len(stockDeltas) {
-					end = len(stockDeltas)
-				}
+				end := min(start+stockChunk, len(stockDeltas))
 				chunk := stockDeltas[start:end]
 
 				var sb strings.Builder
 				sb.WriteString(`INSERT INTO product_stock (product_id, quantity, updated_at) VALUES `)
-				args := make([]interface{}, 0, len(chunk)*2)
+				args := make([]any, 0, len(chunk)*2)
 				for j, sd := range chunk {
 					if j > 0 {
 						sb.WriteString(", ")
@@ -533,17 +506,14 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 			// Batch inventory_movements inserts
 			const movChunk = 500
 			for start := 0; start < len(stockDeltas); start += movChunk {
-				end := start + movChunk
-				if end > len(stockDeltas) {
-					end = len(stockDeltas)
-				}
+				end := min(start+movChunk, len(stockDeltas))
 				chunk := stockDeltas[start:end]
 
 				var sb strings.Builder
 				sb.WriteString(`INSERT INTO inventory_movements
 					(product_id, quantity_change, type, reference_id, reference_table, user_id, notes, created_at)
 				VALUES `)
-				args := make([]interface{}, 0, len(chunk)*6)
+				args := make([]any, 0, len(chunk)*6)
 				for j, sd := range chunk {
 					movementAt := createdAt.Add(time.Duration(randIntn(12*3600)+8*3600) * time.Second)
 					if j > 0 {
@@ -614,10 +584,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 			// Batch adjustment items
 			const adjChunk = 500
 			for start := 0; start < len(adjustmentItems); start += adjChunk {
-				end := start + adjChunk
-				if end > len(adjustmentItems) {
-					end = len(adjustmentItems)
-				}
+				end := min(start+adjChunk, len(adjustmentItems))
 				chunk := adjustmentItems[start:end]
 
 				var sb strings.Builder
@@ -625,7 +592,7 @@ func injectStockOpnames(ctx context.Context, db *sql.DB, startDate, endDate time
 					(adjustment_id, product_id, warehouse_id, store_id, expected_qty, physical_qty,
 					 difference_qty, adjustment_qty, unit_cost, line_total, reason, created_at)
 				VALUES `)
-				args := make([]interface{}, 0, len(chunk)*7)
+				args := make([]any, 0, len(chunk)*7)
 				for j, line := range chunk {
 					if j > 0 {
 						sb.WriteString(", ")
@@ -738,6 +705,9 @@ func getUserIDsByRoles(ctx context.Context, db *sql.DB, roles ...string) []int {
 		if err := rows.Scan(&id); err == nil {
 			ids = append(ids, id)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("failed to iterate role user ids: %v", err)
 	}
 	return ids
 }

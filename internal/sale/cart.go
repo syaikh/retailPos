@@ -29,7 +29,7 @@ func (ci CartItem) ToSaleItem() Item {
 		PricingRuleName:   ci.PricingRuleName,
 		PricingRuleType:   ci.PricingRuleType,
 		Type:              ci.Type,
-		OriginalPrice:     intPtr(ci.OriginalPrice),
+		OriginalPrice:     new(ci.OriginalPrice),
 		Cost:              ci.Cost,
 		TaxClassID:        ci.TaxClassID,
 		TaxRate:           ci.TaxRate,

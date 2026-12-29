@@ -27,8 +27,6 @@ func drainMessages(ch chan []byte) {
 	}
 }
 
-func intPtr(i int) *int { return &i }
-
 func newTestHub(authService TokenValidator) *Hub {
 	hub := NewHub(authService)
 	return hub
@@ -235,7 +233,7 @@ func TestHub_MaxConnectionsPerUser(t *testing.T) {
 	defer hub.Shutdown()
 
 	baseCtx := context.Background()
-	for i := 0; i < maxConnectionsPerUser; i++ {
+	for range maxConnectionsPerUser {
 		ctx, cancel := context.WithCancel(baseCtx)
 		client := &Client{
 			hub:     hub,
@@ -367,14 +365,14 @@ func TestHub_ShouldReceiveEvent(t *testing.T) {
 		},
 		{
 			name:     "same store receives",
-			client:   &Client{storeID: intPtr(1)},
-			event:    &Event{StoreID: intPtr(1)},
+			client:   &Client{storeID: new(1)},
+			event:    &Event{StoreID: new(1)},
 			expected: true,
 		},
 		{
 			name:     "different store blocked for non-admin",
-			client:   &Client{storeID: intPtr(1), isAdmin: false},
-			event:    &Event{StoreID: intPtr(2)},
+			client:   &Client{storeID: new(1), isAdmin: false},
+			event:    &Event{StoreID: new(2)},
 			expected: false,
 		},
 		{
@@ -385,13 +383,13 @@ func TestHub_ShouldReceiveEvent(t *testing.T) {
 		},
 		{
 			name:     "admin with different store receives",
-			client:   &Client{storeID: intPtr(1), isAdmin: true},
-			event:    &Event{StoreID: intPtr(2)},
+			client:   &Client{storeID: new(1), isAdmin: true},
+			event:    &Event{StoreID: new(2)},
 			expected: true,
 		},
 		{
 			name:     "event nil store to client with store",
-			client:   &Client{storeID: intPtr(1), isAdmin: false},
+			client:   &Client{storeID: new(1), isAdmin: false},
 			event:    &Event{StoreID: nil},
 			expected: true,
 		},
@@ -402,7 +400,7 @@ func TestHub_ShouldReceiveEvent(t *testing.T) {
 			// pins the filter contract itself.)
 			name:     "client nil store does not receive event with store",
 			client:   &Client{storeID: nil, isAdmin: false},
-			event:    &Event{StoreID: intPtr(1)},
+			event:    &Event{StoreID: new(1)},
 			expected: false,
 		},
 	}
@@ -430,8 +428,8 @@ func TestShouldReceiveEvent_StoreScopedSO(t *testing.T) {
 		EventSOCancelled,
 	}
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	for _, et := range soEvents {
 		t.Run(string(et), func(t *testing.T) {
@@ -484,8 +482,8 @@ func TestHub_BroadcastStoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	adminClient := registerClient(t, hub, 1, store1, true)
 	regularClient := registerClient(t, hub, 2, store2, false)

@@ -489,14 +489,14 @@ type recordingCriticalBus struct {
 	critErr   error
 }
 
-func (b *recordingCriticalBus) Publish(_ context.Context, topic string, _ interface{}) error {
+func (b *recordingCriticalBus) Publish(_ context.Context, topic string, _ any) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.published = append(b.published, topic)
 	return nil
 }
 
-func (b *recordingCriticalBus) PublishCritical(_ context.Context, topic string, _ interface{}) error {
+func (b *recordingCriticalBus) PublishCritical(_ context.Context, topic string, _ any) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.critical = append(b.critical, topic)

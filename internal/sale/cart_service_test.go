@@ -25,7 +25,7 @@ import (
 
 // newCartTestService builds a service wired with a real pricing resolver so
 // snapshots carry actual unit prices, cost, and tax rates from the test DB.
-func newCartTestService(ctx context.Context, t *testing.T) (Service, *eventbus.Bus) {
+func newCartTestService(_ context.Context, t *testing.T) (Service, *eventbus.Bus) {
 	t.Helper()
 	repo := newTestRepo(t)
 	bus := eventbus.New()
@@ -686,18 +686,18 @@ func TestAggregateCartItemsKeepsDistinctPricingSnapshots(t *testing.T) {
 	}
 
 	t.Run("same product, price, tax, and rule merge", func(t *testing.T) {
-		merged := aggregateCartItems([]CartItem{mkItem(2, intPtr(5), intPtr(11)), mkItem(3, intPtr(5), intPtr(11))})
+		merged := aggregateCartItems([]CartItem{mkItem(2, new(5), new(11)), mkItem(3, new(5), new(11))})
 		require.Len(t, merged, 1, "identical snapshots collapse")
 		assert.Equal(t, 5, merged[0].Quantity)
 	})
 
 	t.Run("same product and price but different pricing rule do not merge", func(t *testing.T) {
-		merged := aggregateCartItems([]CartItem{mkItem(2, intPtr(5), intPtr(11)), mkItem(3, intPtr(7), intPtr(11))})
+		merged := aggregateCartItems([]CartItem{mkItem(2, new(5), new(11)), mkItem(3, new(7), new(11))})
 		require.Len(t, merged, 2, "different pricing rules stay separate")
 	})
 
 	t.Run("same product and price but different tax class do not merge", func(t *testing.T) {
-		merged := aggregateCartItems([]CartItem{mkItem(2, intPtr(5), intPtr(11)), mkItem(3, intPtr(5), intPtr(12))})
+		merged := aggregateCartItems([]CartItem{mkItem(2, new(5), new(11)), mkItem(3, new(5), new(12))})
 		require.Len(t, merged, 2, "different tax classes stay separate")
 	})
 

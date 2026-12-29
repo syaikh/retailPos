@@ -101,7 +101,7 @@ func TestAuthHandler_Login_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	assert.Equal(t, "access-token-abc", resp["access_token"])
@@ -160,7 +160,7 @@ func TestAuthHandler_RefreshToken_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	assert.Equal(t, "new-access-token", resp["access_token"])
@@ -212,10 +212,10 @@ func TestAuthHandler_ValidateSession_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
-	user, ok := resp["user"].(map[string]interface{})
+	user, ok := resp["user"].(map[string]any)
 	require.True(t, ok)
 	assert.Equal(t, float64(1), user["id"])
 	assert.Equal(t, "testuser", user["username"])
@@ -235,9 +235,9 @@ func TestAuthHandler_ValidateSession_MustChangePassword(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	user, ok := resp["user"].(map[string]interface{})
+	user, ok := resp["user"].(map[string]any)
 	require.True(t, ok)
 	assert.Equal(t, true, user["must_change_password"], "forced-rotation accounts must be flagged to the session layer")
 }
@@ -248,9 +248,9 @@ func TestAuthHandler_ValidateSession_Permissions(t *testing.T) {
 	req := httptest.NewRequest("POST", "/auth/validate", nil)
 	r.ServeHTTP(w, req)
 
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	perms, ok := resp["permissions"].([]interface{})
+	perms, ok := resp["permissions"].([]any)
 	require.True(t, ok)
 	assert.Contains(t, perms, "user.view")
 }

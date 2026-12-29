@@ -19,7 +19,7 @@ func TestQueryBuilder_AddClause(t *testing.T) {
 		qb := NewQueryBuilder()
 		qb.AddClause(" AND name ILIKE $%d", "%search%")
 		assert.Equal(t, "1=1  AND name ILIKE $1", qb.Where())
-		assert.Equal(t, []interface{}{"%search%"}, qb.Args)
+		assert.Equal(t, []any{"%search%"}, qb.Args)
 		assert.Equal(t, 2, qb.ArgIdx)
 	})
 
@@ -28,7 +28,7 @@ func TestQueryBuilder_AddClause(t *testing.T) {
 		qb.AddClause(" AND name ILIKE $%d", "%search%")
 		qb.AddClause(" AND price >= $%d", 100)
 		assert.Equal(t, "1=1  AND name ILIKE $1  AND price >= $2", qb.Where())
-		assert.Equal(t, []interface{}{"%search%", 100}, qb.Args)
+		assert.Equal(t, []any{"%search%", 100}, qb.Args)
 	})
 
 	t.Run("no args does not add clause", func(t *testing.T) {

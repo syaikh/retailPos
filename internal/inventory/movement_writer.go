@@ -25,9 +25,9 @@ func (w MovementWriter) InsertMovements(ctx context.Context, tx pgx.Tx, rows []s
 	if len(rows) == 0 {
 		return nil
 	}
-	copyRows := make([][]interface{}, len(rows))
+	copyRows := make([][]any, len(rows))
 	for i, m := range rows {
-		copyRows[i] = []interface{}{m.ProductID, m.QuantityChange, m.Type, m.ReferenceID, m.ReferenceTable, m.UserID, m.Notes}
+		copyRows[i] = []any{m.ProductID, m.QuantityChange, m.Type, m.ReferenceID, m.ReferenceTable, m.UserID, m.Notes}
 	}
 	_, err := tx.CopyFrom(ctx, pgx.Identifier{"inventory_movements"},
 		[]string{"product_id", "quantity_change", "type", "reference_id", "reference_table", "user_id", "notes"},

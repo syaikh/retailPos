@@ -24,7 +24,7 @@ func TestHistoryStore_SaveSnapshot_ExecError(t *testing.T) {
 	store := NewStore(mock)
 	ctx := context.Background()
 
-	rows := []map[string]interface{}{{"name": "test"}}
+	rows := []map[string]any{{"name": "test"}}
 	s := schema.ModuleSchema{ModuleName: "test", SchemaVersion: "1.0"}
 
 	err = store.SaveSnapshot(ctx, 1, s, rows, nil)

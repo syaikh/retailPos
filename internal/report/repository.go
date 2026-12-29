@@ -202,7 +202,7 @@ func (r *Repository) GetPeriodComparison(
 			pa.has_any
 		FROM base_metrics bm, peak_hours ph, peak_months pm, previous_any pa`
 
-	args := []interface{}{currentStart, currentEnd, previousStart, previousEnd, storeID}
+	args := []any{currentStart, currentEnd, previousStart, previousEnd, storeID}
 
 	var result PeriodComparison
 	err := r.db.QueryRow(ctx, query, args...).Scan(
@@ -271,7 +271,7 @@ func (r *Repository) GetDualChartData(
 	}
 
 	storeFilter := ""
-	args := []interface{}{cs, ce, ps, pe}
+	args := []any{cs, ce, ps, pe}
 	if storeID != nil {
 		storeFilter = " AND (store_id IS NULL OR store_id = $5)"
 		args = append(args, *storeID)
@@ -413,7 +413,7 @@ func (r *Repository) GetAvailableYears(ctx context.Context, storeID *int) ([]int
 		SELECT DISTINCT EXTRACT(YEAR FROM sale_date)::integer as year
 		FROM mv_daily_sales
 	`
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 
 	if storeID != nil {
@@ -463,7 +463,7 @@ func (r *Repository) GetHourlySales(ctx context.Context, date time.Time, storeID
 		FROM mv_hourly_sales
 		WHERE sale_hour >= date_trunc('hour', $1::timestamptz AT TIME ZONE 'Asia/Jakarta')
 		  AND sale_hour < date_trunc('hour', $2::timestamptz AT TIME ZONE 'Asia/Jakarta')`
-	args := []interface{}{date, end}
+	args := []any{date, end}
 	argIdx := 3
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (store_id IS NULL OR store_id = $%d)", argIdx)
@@ -495,7 +495,7 @@ func (r *Repository) GetHourlySales(ctx context.Context, date time.Time, storeID
 
 func (r *Repository) GetDailySales(ctx context.Context, start, end time.Time, storeID *int) ([]ChartDataPoint, error) {
 	storeFilter := ""
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		storeFilter = fmt.Sprintf(" AND (store_id IS NULL OR store_id = $%d)", len(args)+1)
 		args = append(args, *storeID)
@@ -565,7 +565,7 @@ func (r *Repository) GetSalesMonthlyReport(ctx context.Context, start, end time.
 // rather than behind SaleStatsProvider.
 func (r *Repository) getAllCompletedSalesStats(ctx context.Context, storeID *int) (revenue int, orders int, err error) {
 	query := `SELECT COALESCE(SUM(total_revenue), 0), COALESCE(SUM(transaction_count), 0) FROM mv_dashboard_totals`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += ` WHERE (store_id IS NULL OR store_id = $1)`
 		args = append(args, *storeID)

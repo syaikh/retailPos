@@ -165,7 +165,7 @@ func resolveTrustedProxies(raw string) []string {
 		return append([]string(nil), defaultTrustedProxies...)
 	}
 	out := make([]string, 0, strings.Count(raw, ",")+1)
-	for _, entry := range strings.Split(raw, ",") {
+	for entry := range strings.SplitSeq(raw, ",") {
 		if e := strings.TrimSpace(entry); e != "" {
 			out = append(out, e)
 		}

@@ -21,11 +21,11 @@ func (a *adapter) ModuleName() string {
 	return "brands"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	name, _ := row["Name"].(string)
 	if name == "" {
 		return nil, fmt.Errorf("name is required")
@@ -52,7 +52,7 @@ type brandRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *brandRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *brandRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -64,7 +64,7 @@ func (r *brandRepoAdapter) Insert(ctx context.Context, entities []interface{}) (
 	return result.Inserted, nil
 }
 
-func (r *brandRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *brandRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -73,14 +73,14 @@ func (r *brandRepoAdapter) Update(ctx context.Context, entities []interface{}) (
 	return result.Updated, nil
 }
 
-func (r *brandRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *brandRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	brands, err := r.repo.GetAllForExport(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(brands))
+	result := make([]map[string]any, len(brands))
 	for i, b := range brands {
-		result[i] = map[string]interface{}{
+		result[i] = map[string]any{
 			"Name":        b.Name,
 			"Description": b.Description,
 			"IsActive":    strconv.FormatBool(b.IsActive),

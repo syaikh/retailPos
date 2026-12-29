@@ -89,7 +89,7 @@ func (r *Repository) GetAll(ctx context.Context) ([]UnitOfMeasure, error) {
 }
 
 func (r *Repository) GetAllPaginated(ctx context.Context, limit, offset int, search string) ([]UnitOfMeasure, int, error) {
-	args := []interface{}{}
+	args := []any{}
 	where := "WHERE is_active = true"
 	argIdx := 1
 
@@ -221,7 +221,7 @@ func (r *Repository) BulkUpsert(ctx context.Context, records []ImportRow) Import
 	}
 
 	valueStrings := make([]string, 0, len(records))
-	valueArgs := make([]interface{}, 0, len(records)*4)
+	valueArgs := make([]any, 0, len(records)*4)
 	for _, rec := range records {
 		if rec.Code == "" {
 			result.AddError(rec.Row, "Code is required")

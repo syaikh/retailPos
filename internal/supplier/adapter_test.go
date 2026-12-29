@@ -53,7 +53,7 @@ func TestAdapter_ValidateBusiness(t *testing.T) {
 	skipIfNoDB(t)
 	repo := newTestRepo(t)
 	a := NewAdapter(repo)
-	result := a.ValidateBusiness(context.Background(), Schema, []map[string]interface{}{})
+	result := a.ValidateBusiness(context.Background(), Schema, []map[string]any{})
 	assert.Nil(t, result)
 }
 
@@ -63,7 +63,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	a := NewAdapter(repo)
 
 	t.Run("valid row", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Code":        "SUP-ADP-001",
 			"Name":        "Test Adapter Supplier",
 			"ContactName": "John",
@@ -91,7 +91,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing Code", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name": "Test",
 		}
 		_, err := a.MapToEntity(context.Background(), Schema, row)
@@ -100,7 +100,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing Name", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Code": "SUP-001",
 		}
 		_, err := a.MapToEntity(context.Background(), Schema, row)
@@ -126,7 +126,7 @@ func TestAdapter_Repository_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	repoActions := a.Repository()
 
-	entities := []interface{}{
+	entities := []any{
 		ImportRow{
 			Row:         1,
 			Code:        "SUP-BULK-INS-" + time.Now().Format("0102150405"),
@@ -159,7 +159,7 @@ func TestAdapter_Repository_Update(t *testing.T) {
 	a := NewAdapter(repo)
 	repoActions := a.Repository()
 
-	entities := []interface{}{
+	entities := []any{
 		ImportRow{
 			Row:         1,
 			Code:        code,

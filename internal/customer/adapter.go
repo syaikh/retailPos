@@ -22,11 +22,11 @@ func (a *adapter) ModuleName() string {
 	return "customers"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	name, _ := row["Name"].(string)
 	if name == "" {
 		return nil, fmt.Errorf("name is required")
@@ -66,7 +66,7 @@ type customerRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *customerRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *customerRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -79,7 +79,7 @@ func (r *customerRepoAdapter) Insert(ctx context.Context, entities []interface{}
 	return result.Inserted, nil
 }
 
-func (r *customerRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *customerRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -101,15 +101,15 @@ func extractStoreID(rows []ImportRow) *int {
 	return nil
 }
 
-func (r *customerRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *customerRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	storeID := middleware.StoreIDFromContext(ctx)
 	customers, err := r.repo.GetAllCustomersForExport(ctx, storeID)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(customers))
+	result := make([]map[string]any, len(customers))
 	for i, c := range customers {
-		result[i] = map[string]interface{}{
+		result[i] = map[string]any{
 			"Name":     c.Name,
 			"Phone":    strVal(c.Phone),
 			"Email":    strVal(c.Email),

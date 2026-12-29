@@ -64,10 +64,7 @@ func (a ConsignmentAdjuster) applyGlobalDelta(ctx context.Context, tx pgx.Tx, pr
 		return fmt.Errorf("failed to lock global stock: %w", err)
 	}
 
-	newQty := current + delta
-	if newQty < 0 {
-		newQty = 0
-	}
+	newQty := max(current+delta, 0)
 
 	tag, err := tx.Exec(ctx, `
 		UPDATE product_stock SET quantity = $1, updated_at = NOW()

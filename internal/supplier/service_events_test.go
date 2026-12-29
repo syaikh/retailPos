@@ -14,10 +14,10 @@ import (
 type recordingBus struct {
 	mu     sync.Mutex
 	topics []string
-	events []interface{}
+	events []any
 }
 
-func (b *recordingBus) Publish(_ context.Context, topic string, event interface{}) error {
+func (b *recordingBus) Publish(_ context.Context, topic string, event any) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.topics = append(b.topics, topic)
@@ -25,14 +25,14 @@ func (b *recordingBus) Publish(_ context.Context, topic string, event interface{
 	return nil
 }
 
-func (b *recordingBus) PublishCritical(ctx context.Context, topic string, event interface{}) error {
+func (b *recordingBus) PublishCritical(ctx context.Context, topic string, event any) error {
 	return b.Publish(ctx, topic, event)
 }
 
-func (b *recordingBus) snapshot() ([]string, []interface{}) {
+func (b *recordingBus) snapshot() ([]string, []any) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return append([]string(nil), b.topics...), append([]interface{}(nil), b.events...)
+	return append([]string(nil), b.topics...), append([]any(nil), b.events...)
 }
 
 func TestService_PublishesSupplierChangedOnDeactivate(t *testing.T) {

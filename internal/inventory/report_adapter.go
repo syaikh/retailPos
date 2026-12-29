@@ -15,7 +15,7 @@ func NewReportAdapter() *ReportAdapter {
 
 func (ReportAdapter) GetLowStockCount(ctx context.Context, db shared.DBPool, threshold int, storeID *int) (count int64, err error) {
 	query := `SELECT COUNT(*) FROM product_stock WHERE quantity <= $1`
-	args := []interface{}{threshold}
+	args := []any{threshold}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)

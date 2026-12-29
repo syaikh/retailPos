@@ -21,11 +21,11 @@ func (a *adapter) ModuleName() string {
 	return "categories"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	name, _ := row["Name"].(string)
 	if name == "" {
 		return nil, fmt.Errorf("name is required")
@@ -54,7 +54,7 @@ type categoryRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *categoryRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *categoryRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -66,7 +66,7 @@ func (r *categoryRepoAdapter) Insert(ctx context.Context, entities []interface{}
 	return result.Inserted, nil
 }
 
-func (r *categoryRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *categoryRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -78,14 +78,14 @@ func (r *categoryRepoAdapter) Update(ctx context.Context, entities []interface{}
 	return result.Updated, nil
 }
 
-func (r *categoryRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *categoryRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	categories, err := r.repo.GetAllCategoriesForExport(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(categories))
+	result := make([]map[string]any, len(categories))
 	for i, c := range categories {
-		result[i] = map[string]interface{}{
+		result[i] = map[string]any{
 			"Name":        c.Name,
 			"Slug":        c.Slug,
 			"Description": c.Description,

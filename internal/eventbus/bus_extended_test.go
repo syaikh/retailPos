@@ -64,7 +64,7 @@ func TestBus_Metrics(t *testing.T) {
 	baseline := bus.Metrics()
 
 	const n = 5
-	for i := 0; i < n; i++ {
+	for range n {
 		_ = bus.Publish(context.Background(), "sale.created", nil)
 	}
 
@@ -124,7 +124,7 @@ func TestBus_DroppedCount(t *testing.T) {
 	// Do not start Run(): with no consumer the capacity-1000 event channel
 	// backs up, so the 1100th Publish overflows deterministically instead of
 	// relying on dispatcher scheduling to fall behind.
-	for i := 0; i < 1100; i++ {
+	for range 1100 {
 		_ = bus.Publish(context.Background(), "sale.created", nil)
 	}
 

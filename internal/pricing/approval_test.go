@@ -25,36 +25,34 @@ type approvalCase struct {
 	wantStatus int
 }
 
-func ptr(i int) *int { return &i }
-
 func TestAuthorizeApproval(t *testing.T) {
 	cases := []approvalCase{
 		{
 			name:       "manager approving someone else's rule",
 			role:       permissions.RoleManager,
-			callerID:   ptr(2),
-			authorID:   ptr(3),
+			callerID:   new(2),
+			authorID:   new(3),
 			wantStatus: 0, // allowed: handler writes no response
 		},
 		{
 			name:       "manager approving their own rule",
 			role:       permissions.RoleManager,
-			callerID:   ptr(2),
-			authorID:   ptr(2),
+			callerID:   new(2),
+			authorID:   new(2),
 			wantStatus: http.StatusForbidden,
 		},
 		{
 			name:       "superadmin approving their own rule",
 			role:       permissions.RoleSuperadmin,
-			callerID:   ptr(1),
-			authorID:   ptr(1),
+			callerID:   new(1),
+			authorID:   new(1),
 			wantStatus: 0,
 		},
 		{
 			name:       "superadmin approving another user's rule",
 			role:       permissions.RoleSuperadmin,
-			callerID:   ptr(1),
-			authorID:   ptr(2),
+			callerID:   new(1),
+			authorID:   new(2),
 			wantStatus: 0,
 		},
 		{
@@ -62,7 +60,7 @@ func TestAuthorizeApproval(t *testing.T) {
 			// every pending rule that predates the migration.
 			name:       "manager approving a legacy rule with no recorded author",
 			role:       permissions.RoleManager,
-			callerID:   ptr(2),
+			callerID:   new(2),
 			authorID:   nil,
 			wantStatus: 0,
 		},
@@ -73,7 +71,7 @@ func TestAuthorizeApproval(t *testing.T) {
 			name:       "caller without a resolvable id is not treated as the author",
 			role:       permissions.RoleManager,
 			callerID:   nil,
-			authorID:   ptr(2),
+			authorID:   new(2),
 			wantStatus: 0,
 		},
 	}

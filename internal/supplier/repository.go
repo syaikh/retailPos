@@ -145,7 +145,7 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []int) ([]Supplier, error
 	}
 
 	placeholders := make([]string, len(ids))
-	args := make([]interface{}, len(ids))
+	args := make([]any, len(ids))
 	for i, id := range ids {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = id
@@ -240,7 +240,7 @@ func (r *Repository) Update(ctx context.Context, supplier *Supplier) error {
 		    address = $6, notes = $7, is_active = $8, is_consignment = $9,
 		    updated_by = $10, version = version + 1, updated_at = NOW()
 		WHERE id = $11 AND deleted_at IS NULL`
-	args := []interface{}{
+	args := []any{
 		supplier.Name, supplier.Code, supplier.ContactName,
 		supplier.Email, supplier.Phone, supplier.Address,
 		supplier.Notes, supplier.IsActive, supplier.IsConsignment,
@@ -284,7 +284,7 @@ func (r *Repository) GetAll(ctx context.Context, limit, offset int, search strin
 		SELECT id, name, code, contact_name, email, phone, address, notes, is_active, is_consignment, created_by, updated_by, version, created_at, updated_at
 		FROM suppliers WHERE deleted_at IS NULL`
 
-	var args []interface{}
+	var args []any
 	argIdx := 1
 
 	if search != "" {
@@ -472,9 +472,9 @@ func (r *Repository) BulkInsertSuppliers(ctx context.Context, payloads []ImportP
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
 
-	rows := make([][]interface{}, len(payloads))
+	rows := make([][]any, len(payloads))
 	for i, p := range payloads {
-		rows[i] = []interface{}{p.Name, p.Code, p.ContactName, p.Email, p.Phone, p.Address, p.Notes, p.IsActive}
+		rows[i] = []any{p.Name, p.Code, p.ContactName, p.Email, p.Phone, p.Address, p.Notes, p.IsActive}
 	}
 	_, err = tx.CopyFrom(ctx, pgx.Identifier{"suppliers"},
 		[]string{"name", "code", "contact_name", "email", "phone", "address", "notes", "is_active"},
@@ -503,14 +503,11 @@ func (r *Repository) BulkUpdateSuppliers(ctx context.Context, payloads []ImportP
 	const maxBatchSize = 1000
 	var totalRowsAffected int64
 	for start := 0; start < len(payloads); start += maxBatchSize {
-		end := start + maxBatchSize
-		if end > len(payloads) {
-			end = len(payloads)
-		}
+		end := min(start+maxBatchSize, len(payloads))
 		chunk := payloads[start:end]
 
 		valueStrings := make([]string, 0, len(chunk))
-		valueArgs := make([]interface{}, 0, len(chunk)*8)
+		valueArgs := make([]any, 0, len(chunk)*8)
 		for i, p := range chunk {
 			valueStrings = append(valueStrings, fmt.Sprintf("($%d::text,$%d::text,$%d::text,$%d::text,$%d::text,$%d::text,$%d::boolean,$%d::text)",
 				i*8+1, i*8+2, i*8+3, i*8+4, i*8+5, i*8+6, i*8+7, i*8+8))

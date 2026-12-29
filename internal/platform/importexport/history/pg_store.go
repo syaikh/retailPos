@@ -23,7 +23,7 @@ func NewStore(db shared.DBPool) *Store {
 	return &Store{db: db}
 }
 
-func (s *Store) SaveSnapshot(ctx context.Context, jobID int64, moduleSchema schema.ModuleSchema, rows []map[string]interface{}, result *importexport.PreviewResult) error {
+func (s *Store) SaveSnapshot(ctx context.Context, jobID int64, moduleSchema schema.ModuleSchema, rows []map[string]any, result *importexport.PreviewResult) error {
 	rowsJSON, err := json.Marshal(rows)
 	if err != nil {
 		return fmt.Errorf("marshal snapshot rows: %w", err)
@@ -42,7 +42,7 @@ func (s *Store) SaveSnapshot(ctx context.Context, jobID int64, moduleSchema sche
 	return nil
 }
 
-func (s *Store) SaveRow(ctx context.Context, jobID int64, rowNumber int, status string, entityID *int, oldValues, newValues map[string]interface{}) error {
+func (s *Store) SaveRow(ctx context.Context, jobID int64, rowNumber int, status string, entityID *int, oldValues, newValues map[string]any) error {
 	var oldJSON, newJSON []byte
 	if len(oldValues) > 0 {
 		oldJSON, _ = json.Marshal(oldValues)
@@ -76,8 +76,8 @@ type RowRecord struct {
 	RowNumber int
 	Status    string
 	EntityID  *int
-	OldValues map[string]interface{}
-	NewValues map[string]interface{}
+	OldValues map[string]any
+	NewValues map[string]any
 }
 
 // SaveRows inserts a batch of import_rows in a single statement. The engine
@@ -149,16 +149,16 @@ func strPtr(s string) *string {
 }
 
 type SnapshotData struct {
-	RowsData       []map[string]interface{} `json:"rows_data"`
-	SchemaSnapshot map[string]interface{}   `json:"schema_snapshot"`
+	RowsData       []map[string]any `json:"rows_data"`
+	SchemaSnapshot map[string]any   `json:"schema_snapshot"`
 }
 
 type RowWithErrors struct {
 	RowNumber int                                  `json:"row_number"`
 	Status    string                               `json:"status"`
 	EntityID  *int                                 `json:"entity_id,omitempty"`
-	OldValues map[string]interface{}               `json:"old_values,omitempty"`
-	NewValues map[string]interface{}               `json:"new_values,omitempty"`
+	OldValues map[string]any                       `json:"old_values,omitempty"`
+	NewValues map[string]any                       `json:"new_values,omitempty"`
 	Errors    []importexportshared.ValidationError `json:"errors,omitempty"`
 }
 

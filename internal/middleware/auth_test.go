@@ -19,7 +19,7 @@ func TestGetUserID(t *testing.T) {
 
 	tests := []struct {
 		name   string
-		userID interface{}
+		userID any
 		setKey bool
 		want   int
 	}{
@@ -55,7 +55,7 @@ func TestGetUserRole(t *testing.T) {
 
 	tests := []struct {
 		name   string
-		role   interface{}
+		role   any
 		setKey bool
 		want   string
 	}{
@@ -91,7 +91,7 @@ func TestGetPermissions(t *testing.T) {
 
 	tests := []struct {
 		name   string
-		perms  interface{}
+		perms  any
 		setKey bool
 		want   []string
 	}{
@@ -245,7 +245,7 @@ func TestRoleMiddleware(t *testing.T) {
 
 	tests := []struct {
 		name         string
-		role         interface{}
+		role         any
 		setRole      bool
 		requiredRole string
 		wantCode     int
@@ -294,7 +294,7 @@ func TestRequirePermission(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		perms    interface{}
+		perms    any
 		setPerms bool
 		required permissions.Code
 		wantCode int
@@ -343,7 +343,7 @@ func TestRequireAnyPermission(t *testing.T) {
 
 	tests := []struct {
 		name        string
-		perms       interface{}
+		perms       any
 		setPerms    bool
 		requiredAny []string
 		wantCode    int
@@ -392,7 +392,7 @@ func TestAdminOnly(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		role     interface{}
+		role     any
 		setRole  bool
 		wantCode int
 	}{
@@ -450,7 +450,7 @@ func TestRequireStoreID(t *testing.T) {
 	tests := []struct {
 		name     string
 		role     string
-		storeID  interface{}
+		storeID  any
 		setStore bool
 		wantCode int
 	}{
@@ -471,7 +471,7 @@ func TestRequireStoreID(t *testing.T) {
 		{
 			name:     "manager with store passes",
 			role:     "manager",
-			storeID:  intPtr(1),
+			storeID:  new(1),
 			setStore: true,
 			wantCode: http.StatusOK,
 		},
@@ -487,7 +487,7 @@ func TestRequireStoreID(t *testing.T) {
 		{
 			name:     "cashier with store passes",
 			role:     "cashier",
-			storeID:  intPtr(1),
+			storeID:  new(1),
 			setStore: true,
 			wantCode: http.StatusOK,
 		},
@@ -501,7 +501,7 @@ func TestRequireStoreID(t *testing.T) {
 		{
 			name:     "supervisor with store passes",
 			role:     "supervisor",
-			storeID:  intPtr(1),
+			storeID:  new(1),
 			setStore: true,
 			wantCode: http.StatusOK,
 		},
@@ -515,7 +515,7 @@ func TestRequireStoreID(t *testing.T) {
 		{
 			name:     "finance with store passes",
 			role:     "finance",
-			storeID:  intPtr(1),
+			storeID:  new(1),
 			setStore: true,
 			wantCode: http.StatusOK,
 		},
@@ -529,7 +529,7 @@ func TestRequireStoreID(t *testing.T) {
 		{
 			name:     "inventory_staff with store passes",
 			role:     "inventory_staff",
-			storeID:  intPtr(1),
+			storeID:  new(1),
 			setStore: true,
 			wantCode: http.StatusOK,
 		},
@@ -611,7 +611,7 @@ func TestNewModularAuthMiddleware_ValidToken(t *testing.T) {
 		RoleID:      1,
 		Role:        "superadmin",
 		Permissions: []string{"sale.create", "report.view"},
-		StoreID:     intPtr(2),
+		StoreID:     new(2),
 	}
 	claims := jwt.RegisteredClaims{
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),

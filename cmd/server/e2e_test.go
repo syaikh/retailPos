@@ -1417,7 +1417,7 @@ func TestE2E_SplitPayment(t *testing.T) {
 
 	t.Run("exactly 10 payments with duplicate methods returns 400", func(t *testing.T) {
 		var payments []string
-		for i := 0; i < 10; i++ {
+		for range 10 {
 			payments = append(payments, `{"payment_method_code":"QRIS","amount":10000}`)
 		}
 		body := fmt.Sprintf(`{
@@ -1457,7 +1457,7 @@ func TestE2E_SplitPayment(t *testing.T) {
 
 	t.Run("11 payments returns 400", func(t *testing.T) {
 		var payments []string
-		for i := 0; i < 11; i++ {
+		for range 11 {
 			payments = append(payments, fmt.Sprintf(`{"payment_method_code":"QRIS","amount":%d}`, 100000/11+1))
 		}
 		body := fmt.Sprintf(`{
@@ -1738,7 +1738,7 @@ func TestE2E_PurchaseOrders(t *testing.T) {
 		router.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusOK, w.Code)
 		var listResp struct {
-			Data []interface{} `json:"data"`
+			Data []any `json:"data"`
 		}
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &listResp))
 		assert.Empty(t, listResp.Data)

@@ -58,17 +58,17 @@ func (StockSnapshotProvider) SnapshotQuantities(ctx context.Context, db shared.D
 		return stock, nil
 	}
 	var query string
-	var args []interface{}
+	var args []any
 	if locationID == nil {
 		query = `
 			SELECT product_id, quantity FROM product_stock
 			WHERE product_id = ANY($1::int[]) AND warehouse_id IS NULL AND store_id IS NULL`
-		args = []interface{}{ids}
+		args = []any{ids}
 	} else {
 		query = `
 			SELECT product_id, quantity FROM product_stock
 			WHERE product_id = ANY($1::int[]) AND location_id = $2`
-		args = []interface{}{ids, *locationID}
+		args = []any{ids, *locationID}
 	}
 	rows, err := db.Query(ctx, query, args...)
 	if err != nil {

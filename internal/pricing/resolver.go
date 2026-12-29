@@ -240,10 +240,7 @@ func resolvePricing(basePrice int, eligible []Rule, productID int, categoryID, b
 		bestNon := selectBestRule(nonCombinable, productID, categoryID, brandID)
 		running := float64(computePrice(basePrice, bestNon))
 		chainCombinable(combinable, productID, categoryID, brandID, &running)
-		discount := basePrice - int(running+0.5)
-		if discount < 0 {
-			discount = 0
-		}
+		discount := max(basePrice-int(running+0.5), 0)
 		return ResolvedPrice{
 			UnitPrice:     int(running + 0.5),
 			OriginalPrice: basePrice,
@@ -257,10 +254,7 @@ func resolvePricing(basePrice int, eligible []Rule, productID int, categoryID, b
 	if len(combinable) > 0 {
 		running := float64(basePrice)
 		chainCombinable(combinable, productID, categoryID, brandID, &running)
-		discount := basePrice - int(running+0.5)
-		if discount < 0 {
-			discount = 0
-		}
+		discount := max(basePrice-int(running+0.5), 0)
 		return ResolvedPrice{
 			UnitPrice:     int(running + 0.5),
 			OriginalPrice: basePrice,
@@ -284,10 +278,7 @@ func resolvePricing(basePrice int, eligible []Rule, productID int, categoryID, b
 	}
 
 	unitPrice := computePrice(basePrice, best)
-	discount := basePrice - unitPrice
-	if discount < 0 {
-		discount = 0
-	}
+	discount := max(basePrice-unitPrice, 0)
 
 	return ResolvedPrice{
 		UnitPrice:     unitPrice,

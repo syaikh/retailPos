@@ -68,7 +68,7 @@ func readOneMessage(t *testing.T, conn *websocket.Conn, timeout time.Duration) [
 	return msg
 }
 
-func connectAndAuth(t *testing.T, hub *Hub, srv *httptest.Server, token string) *websocket.Conn {
+func connectAndAuth(t *testing.T, _ *Hub, srv *httptest.Server, token string) *websocket.Conn {
 	t.Helper()
 	conn, err := wsDial(t, srv.URL)
 	if err != nil {
@@ -81,7 +81,7 @@ func connectAndAuth(t *testing.T, hub *Hub, srv *httptest.Server, token string) 
 
 func TestServeWebSocket_AuthSuccess(t *testing.T) {
 	validator := &mockValidator{
-		claims: &Claims{ID: 1, Role: "cashier", StoreID: intPtr(10)},
+		claims: &Claims{ID: 1, Role: "cashier", StoreID: new(10)},
 	}
 	hub := newTestHub(validator)
 	go hub.Run()
@@ -211,7 +211,7 @@ func TestServeWebSocket_EmptyToken(t *testing.T) {
 }
 
 func TestServeWebSocket_WritePumpDeliversMessages(t *testing.T) {
-	validator := &mockValidator{claims: &Claims{ID: 2, Role: "cashier", StoreID: intPtr(10)}}
+	validator := &mockValidator{claims: &Claims{ID: 2, Role: "cashier", StoreID: new(10)}}
 	hub := newTestHub(validator)
 	go hub.Run()
 	defer hub.Shutdown()
@@ -247,7 +247,7 @@ func TestServeWebSocket_WritePumpDeliversMessages(t *testing.T) {
 
 func TestServeWebSocket_StoreFiltering(t *testing.T) {
 	validator := &mockValidator{
-		claims: &Claims{ID: 3, Role: "cashier", StoreID: intPtr(10)},
+		claims: &Claims{ID: 3, Role: "cashier", StoreID: new(10)},
 	}
 	hub := newTestHub(validator)
 	go hub.Run()
@@ -263,7 +263,7 @@ func TestServeWebSocket_StoreFiltering(t *testing.T) {
 	hub.Broadcast(Event{
 		Type:    EventStockUpdate,
 		Payload: payload,
-		StoreID: intPtr(99),
+		StoreID: new(99),
 	})
 
 	_ = conn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
@@ -275,7 +275,7 @@ func TestServeWebSocket_StoreFiltering(t *testing.T) {
 
 func TestServeWebSocket_AdminReceivesAllStoreEvents(t *testing.T) {
 	validator := &mockValidator{
-		claims: &Claims{ID: 4, Role: "superadmin", StoreID: intPtr(10)},
+		claims: &Claims{ID: 4, Role: "superadmin", StoreID: new(10)},
 	}
 	hub := newTestHub(validator)
 	go hub.Run()
@@ -291,7 +291,7 @@ func TestServeWebSocket_AdminReceivesAllStoreEvents(t *testing.T) {
 	hub.Broadcast(Event{
 		Type:    EventSaleCreated,
 		Payload: payload,
-		StoreID: intPtr(99),
+		StoreID: new(99),
 	})
 
 	deadline := time.Now().Add(3 * time.Second)
@@ -315,7 +315,7 @@ func TestServeWebSocket_AdminReceivesAllStoreEvents(t *testing.T) {
 }
 
 func TestServeWebSocket_WritePumpCancelledContext(t *testing.T) {
-	validator := &mockValidator{claims: &Claims{ID: 5, Role: "cashier", StoreID: intPtr(10)}}
+	validator := &mockValidator{claims: &Claims{ID: 5, Role: "cashier", StoreID: new(10)}}
 	hub := newTestHub(validator)
 	go hub.Run()
 	defer hub.Shutdown()
@@ -351,7 +351,7 @@ func TestServeWebSocket_WritePumpCancelledContext(t *testing.T) {
 }
 
 func TestServeWebSocket_ReadPumpDisconnect(t *testing.T) {
-	validator := &mockValidator{claims: &Claims{ID: 6, Role: "cashier", StoreID: intPtr(10)}}
+	validator := &mockValidator{claims: &Claims{ID: 6, Role: "cashier", StoreID: new(10)}}
 	hub := newTestHub(validator)
 	go hub.Run()
 	defer hub.Shutdown()
@@ -387,7 +387,7 @@ func TestServeWebSocket_OriginRejected(t *testing.T) {
 }
 
 func TestServeWebSocket_AllowlistedOrigin(t *testing.T) {
-	validator := &mockValidator{claims: &Claims{ID: 8, Role: "cashier", StoreID: intPtr(10)}}
+	validator := &mockValidator{claims: &Claims{ID: 8, Role: "cashier", StoreID: new(10)}}
 	hub := newTestHub(validator)
 	go hub.Run()
 	defer hub.Shutdown()
@@ -407,7 +407,7 @@ func TestServeWebSocket_AllowlistedOrigin(t *testing.T) {
 }
 
 func TestServeWebSocket_MaxConnectionsPerUser(t *testing.T) {
-	validator := &mockValidator{claims: &Claims{ID: 9, Role: "cashier", StoreID: intPtr(10)}}
+	validator := &mockValidator{claims: &Claims{ID: 9, Role: "cashier", StoreID: new(10)}}
 	hub := newTestHub(validator)
 	go hub.Run()
 	defer hub.Shutdown()
@@ -416,7 +416,7 @@ func TestServeWebSocket_MaxConnectionsPerUser(t *testing.T) {
 	defer srv.Close()
 
 	conns := make([]*websocket.Conn, 0, maxConnectionsPerUser)
-	for i := 0; i < maxConnectionsPerUser; i++ {
+	for i := range maxConnectionsPerUser {
 		time.Sleep(600 * time.Millisecond)
 		c, err := wsDial(t, srv.URL)
 		if err != nil {
@@ -464,7 +464,7 @@ func TestServeWebSocket_MaxConnectionsPerUser(t *testing.T) {
 
 func TestServeWebSocket_NonAdminFilteredByStore(t *testing.T) {
 	validator := &mockValidator{
-		claims: &Claims{ID: 10, Role: "cashier", StoreID: intPtr(5)},
+		claims: &Claims{ID: 10, Role: "cashier", StoreID: new(5)},
 	}
 	hub := newTestHub(validator)
 	go hub.Run()
@@ -480,7 +480,7 @@ func TestServeWebSocket_NonAdminFilteredByStore(t *testing.T) {
 	hub.Broadcast(Event{
 		Type:    EventStockUpdate,
 		Payload: payload,
-		StoreID: intPtr(5),
+		StoreID: new(5),
 	})
 
 	deadline := time.Now().Add(3 * time.Second)
@@ -520,7 +520,7 @@ func TestServeWebSocket_StoreGate(t *testing.T) {
 		{name: "storeless cashier rejected", role: "cashier", storeID: nil, wantAccepted: false},
 		{name: "storeless admin rejected", role: "admin", storeID: nil, wantAccepted: false},
 		{name: "storeless superadmin accepted", role: permissions.RoleSuperadmin, storeID: nil, wantAccepted: true},
-		{name: "store-bound cashier accepted", role: "cashier", storeID: intPtr(10), wantAccepted: true},
+		{name: "store-bound cashier accepted", role: "cashier", storeID: new(10), wantAccepted: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

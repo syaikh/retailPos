@@ -190,7 +190,7 @@ func TestMapToEntityTakesStoreFromInjectedClaim(t *testing.T) {
 	a := &adapter{}
 	ctx := context.Background()
 
-	row := map[string]interface{}{
+	row := map[string]any{
 		"_row":            2,
 		"Type":            string(PricingTypePromotion),
 		"Method":          string(PricingMethodFixedPrice),
@@ -225,7 +225,7 @@ func TestMapToEntityTakesAuthorFromInjectedClaim(t *testing.T) {
 	a := &adapter{}
 	ctx := context.Background()
 
-	row := map[string]interface{}{
+	row := map[string]any{
 		"_row":         2,
 		"Type":         string(PricingTypePromotion),
 		"Method":       string(PricingMethodFixedPrice),

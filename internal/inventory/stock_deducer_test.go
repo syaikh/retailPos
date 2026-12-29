@@ -147,7 +147,7 @@ func TestStockDeducer_DeductStock(t *testing.T) {
 		errs := make([]error, workers)
 		committed := make([]bool, workers)
 		var wg sync.WaitGroup
-		for i := 0; i < workers; i++ {
+		for i := range workers {
 			wg.Add(1)
 			go func(i int) {
 				defer wg.Done()
@@ -172,7 +172,7 @@ func TestStockDeducer_DeductStock(t *testing.T) {
 		wg.Wait()
 
 		successCount := 0
-		for i := 0; i < workers; i++ {
+		for i := range workers {
 			if committed[i] {
 				successCount++
 				require.NoError(t, errs[i])

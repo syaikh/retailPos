@@ -72,10 +72,7 @@ func (h *Handler) GetDashboardStats(c *gin.Context) {
 		return
 	}
 
-	yesterdayRevenue := stats.TotalRevenue - stats.TodaysRevenue
-	if yesterdayRevenue < 0 {
-		yesterdayRevenue = 0
-	}
+	yesterdayRevenue := max(stats.TotalRevenue-stats.TodaysRevenue, 0)
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -390,7 +387,7 @@ func (h *Handler) ExportDashboard(c *gin.Context) {
 	comparisonLabel := c.PostForm("comparisonLabel")
 
 	const maxFormJSON = 1 << 20
-	var kpiDataMap map[string]interface{}
+	var kpiDataMap map[string]any
 	if kpiDataStr := c.PostForm("kpiData"); kpiDataStr != "" {
 		if len(kpiDataStr) > maxFormJSON {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "kpiData too large"})
@@ -399,7 +396,7 @@ func (h *Handler) ExportDashboard(c *gin.Context) {
 		_ = json.Unmarshal([]byte(kpiDataStr), &kpiDataMap)
 	}
 
-	var bestPeriodMap map[string]interface{}
+	var bestPeriodMap map[string]any
 	if bestPeriodStr := c.PostForm("bestPeriod"); bestPeriodStr != "" {
 		if len(bestPeriodStr) > maxFormJSON {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "bestPeriod too large"})
@@ -408,7 +405,7 @@ func (h *Handler) ExportDashboard(c *gin.Context) {
 		_ = json.Unmarshal([]byte(bestPeriodStr), &bestPeriodMap)
 	}
 
-	var worstPeriodMap map[string]interface{}
+	var worstPeriodMap map[string]any
 	if worstPeriodStr := c.PostForm("worstPeriod"); worstPeriodStr != "" {
 		if len(worstPeriodStr) > maxFormJSON {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "worstPeriod too large"})
@@ -419,7 +416,7 @@ func (h *Handler) ExportDashboard(c *gin.Context) {
 
 	bestWorstHeading := c.PostForm("bestWorstHeading")
 
-	var sortedRows []map[string]interface{}
+	var sortedRows []map[string]any
 	if sortedRowsStr := c.PostForm("sortedRows"); sortedRowsStr != "" {
 		if len(sortedRowsStr) > maxFormJSON {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "sortedRows too large"})
@@ -825,7 +822,7 @@ func buildPeriodDescription(selectedPeriodType string, currentTimeHour string, p
 	}
 }
 
-func buildSummaryRows(chartType string, comparison *PeriodComparison, kpiDataMap map[string]interface{}) [][]interface{} {
+func buildSummaryRows(chartType string, comparison *PeriodComparison, kpiDataMap map[string]any) [][]any {
 	getFloat := func(key string) float64 {
 		if v, ok := kpiDataMap[key]; ok {
 			if f, ok := v.(float64); ok {
@@ -837,14 +834,14 @@ func buildSummaryRows(chartType string, comparison *PeriodComparison, kpiDataMap
 
 	switch chartType {
 	case "hourly":
-		return [][]interface{}{
+		return [][]any{
 			{"Revenue (RP)", getFloat("totalRevenue"), float64(comparison.PreviousRevenue), pct(getFloat("totalRevenue"), float64(comparison.PreviousRevenue))},
 			{"Orders", getFloat("totalOrders"), float64(comparison.PreviousOrders), pct(getFloat("totalOrders"), float64(comparison.PreviousOrders))},
 			{"Avg Order Value (RP)", getFloat("avgOrderValue"), float64(comparison.PreviousAOV), pct(getFloat("avgOrderValue"), float64(comparison.PreviousAOV))},
 			{"Peak Revenue Hour (RP)", getFloat("peakRevenueHour"), float64(comparison.PreviousPeakRevenue), pct(getFloat("peakRevenueHour"), float64(comparison.PreviousPeakRevenue))},
 		}
 	case "yearly":
-		return [][]interface{}{
+		return [][]any{
 			{"Revenue (RP)", getFloat("totalRevenue"), float64(comparison.PreviousRevenue), pct(getFloat("totalRevenue"), float64(comparison.PreviousRevenue))},
 			{"Orders", getFloat("totalOrders"), float64(comparison.PreviousOrders), pct(getFloat("totalOrders"), float64(comparison.PreviousOrders))},
 			{"Avg Order Value (RP)", getFloat("avgOrderValue"), float64(comparison.PreviousAOV), pct(getFloat("avgOrderValue"), float64(comparison.PreviousAOV))},
@@ -852,7 +849,7 @@ func buildSummaryRows(chartType string, comparison *PeriodComparison, kpiDataMap
 			{"Avg. Revenue / Month (RP)", getFloat("revenuePerDay") * 30, float64(comparison.PreviousRevenuePerDay) * 30, pct(getFloat("revenuePerDay")*30, float64(comparison.PreviousRevenuePerDay)*30)},
 		}
 	default:
-		return [][]interface{}{
+		return [][]any{
 			{"Revenue (RP)", getFloat("totalRevenue"), float64(comparison.PreviousRevenue), pct(getFloat("totalRevenue"), float64(comparison.PreviousRevenue))},
 			{"Orders", getFloat("totalOrders"), float64(comparison.PreviousOrders), pct(getFloat("totalOrders"), float64(comparison.PreviousOrders))},
 			{"Avg Order Value (RP)", getFloat("avgOrderValue"), float64(comparison.PreviousAOV), pct(getFloat("avgOrderValue"), float64(comparison.PreviousAOV))},
@@ -871,7 +868,7 @@ func pct(cur, prev float64) float64 {
 	return (cur - prev) / prev
 }
 
-func getPeriodLabelFromMap(m map[string]interface{}) string {
+func getPeriodLabelFromMap(m map[string]any) string {
 	if m == nil {
 		return ""
 	}

@@ -34,7 +34,7 @@ func (r *Repository) SetStoreExistenceProvider(p ExistenceProvider) {
 	r.storeExistenceProvider = p
 }
 
-func (r *Repository) scanLocation(scanner interface{ Scan(...interface{}) error }) (*StorageLocation, error) {
+func (r *Repository) scanLocation(scanner interface{ Scan(...any) error }) (*StorageLocation, error) {
 	var sl StorageLocation
 	var createdAt, updatedAt time.Time
 	if err := scanner.Scan(&sl.ID, &sl.Code, &sl.Name, &sl.WarehouseID, &sl.StoreID, &sl.Notes, &sl.IsActive, &createdAt, &updatedAt); err != nil {
@@ -47,7 +47,7 @@ func (r *Repository) scanLocation(scanner interface{ Scan(...interface{}) error 
 
 func (r *Repository) GetAll(ctx context.Context, limit, offset int, search string, isActive *bool, storeID *int) ([]StorageLocation, int, error) {
 	where := "1=1"
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 
 	if storeID != nil {

@@ -196,9 +196,6 @@ func (c *RefreshCoordinator) refreshOnce(ctx context.Context) error {
 // Must be called with c.mu held.
 func (c *RefreshCoordinator) retryDelay() time.Duration {
 	const capBits = 3 // bounds exponential backoff growth to 2^3 = 8x the base debounce
-	shift := c.failures
-	if shift > capBits {
-		shift = capBits
-	}
+	shift := min(c.failures, capBits)
 	return c.debounce << shift
 }

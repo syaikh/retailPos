@@ -14,7 +14,7 @@ func (v *ReferenceValidator) Name() string {
 	return "reference"
 }
 
-func (v *ReferenceValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (v *ReferenceValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]any, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	var errs []importexportshared.ValidationError
 
 	for i, row := range rows {

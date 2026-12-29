@@ -46,12 +46,12 @@ func NewError(code, message string) ErrorResponse {
 	}
 }
 
-func ToJSONMap(v interface{}) map[string]interface{} {
+func ToJSONMap(v any) map[string]any {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return nil
 	}
-	var m map[string]interface{}
+	var m map[string]any
 	_ = json.Unmarshal(b, &m)
 	return m
 }
@@ -64,7 +64,7 @@ var piiScrubKeys = []string{"phone", "email", "customer_name"}
 // maps and slices) and returns it. It is intended for audit new_values so the
 // immutable trail does not accumulate customer-identifying data (e.g.
 // customer_name on sale records).
-func ScrubPII(m map[string]interface{}) map[string]interface{} {
+func ScrubPII(m map[string]any) map[string]any {
 	if m == nil {
 		return m
 	}
@@ -82,21 +82,21 @@ func ScrubPII(m map[string]interface{}) map[string]interface{} {
 			continue
 		}
 		switch val := v.(type) {
-		case map[string]interface{}:
+		case map[string]any:
 			ScrubPII(val)
-		case []interface{}:
+		case []any:
 			scrubSlice(val)
 		}
 	}
 	return m
 }
 
-func scrubSlice(s []interface{}) {
+func scrubSlice(s []any) {
 	for _, item := range s {
 		switch v := item.(type) {
-		case map[string]interface{}:
+		case map[string]any:
 			ScrubPII(v)
-		case []interface{}:
+		case []any:
 			scrubSlice(v)
 		}
 	}
@@ -107,15 +107,15 @@ func scrubSlice(s []interface{}) {
 // Keys present in new but not old (or vice versa) are included; unchanged keys
 // are omitted. This keeps audit payloads minimal (smaller, less PII) while still
 // recording enough to reconstruct what changed.
-func DiffChanges(oldMap, newMap map[string]interface{}) (map[string]interface{}, map[string]interface{}) {
+func DiffChanges(oldMap, newMap map[string]any) (map[string]any, map[string]any) {
 	if oldMap == nil {
-		oldMap = map[string]interface{}{}
+		oldMap = map[string]any{}
 	}
 	if newMap == nil {
-		newMap = map[string]interface{}{}
+		newMap = map[string]any{}
 	}
-	oldVals := map[string]interface{}{}
-	newVals := map[string]interface{}{}
+	oldVals := map[string]any{}
+	newVals := map[string]any{}
 	for k, nv := range newMap {
 		ov, present := oldMap[k]
 		if !present || !valuesEqual(ov, nv) {
@@ -135,7 +135,7 @@ func DiffChanges(oldMap, newMap map[string]interface{}) (map[string]interface{},
 }
 
 // valuesEqual reports whether two JSON-derived values are semantically equal.
-func valuesEqual(a, b interface{}) bool {
+func valuesEqual(a, b any) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
 	}
@@ -150,7 +150,7 @@ func valuesEqual(a, b interface{}) bool {
 	return bytes.Equal(ab, bb)
 }
 
-func JSONSuccess(c *gin.Context, data interface{}) {
+func JSONSuccess(c *gin.Context, data any) {
 	c.JSON(http.StatusOK, gin.H{
 		"data": data,
 	})
@@ -169,7 +169,7 @@ func InternalError(c *gin.Context, err error) {
 	c.JSON(http.StatusInternalServerError, NewError(ErrInternal, "internal server error"))
 }
 
-func JSONPaginated(c *gin.Context, data interface{}, total, limit, offset int) {
+func JSONPaginated(c *gin.Context, data any, total, limit, offset int) {
 	c.JSON(http.StatusOK, NewPaginatedResponse(data, total, limit, offset))
 }
 
@@ -178,7 +178,7 @@ func JSONPaginated(c *gin.Context, data interface{}, total, limit, offset int) {
 // when no further rows exist; it overrides the offset-derived has_more so
 // cursor-mode pages report an authoritative answer even though they echo
 // offset 0.
-func JSONPaginatedCursor(c *gin.Context, data interface{}, total, limit, offset int, next *KeysetCursor) {
+func JSONPaginatedCursor(c *gin.Context, data any, total, limit, offset int, next *KeysetCursor) {
 	resp := NewPaginatedResponse(data, total, limit, offset)
 	resp.HasMore = next != nil
 	if next != nil {

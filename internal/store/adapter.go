@@ -21,11 +21,11 @@ func (a *adapter) ModuleName() string {
 	return "stores"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	name, _ := row["Name"].(string)
 	if name == "" {
 		return nil, fmt.Errorf("name is required")
@@ -54,7 +54,7 @@ type storeRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *storeRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *storeRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	count := 0
 	for _, e := range entities {
 		row := e.(ImportRow)
@@ -72,7 +72,7 @@ func (r *storeRepoAdapter) Insert(ctx context.Context, entities []interface{}) (
 	return count, nil
 }
 
-func (r *storeRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *storeRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	count := 0
 	for _, e := range entities {
 		row := e.(ImportRow)
@@ -97,15 +97,15 @@ func (r *storeRepoAdapter) Update(ctx context.Context, entities []interface{}) (
 	return count, nil
 }
 
-func (r *storeRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *storeRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	storeID := middleware.StoreIDFromContext(ctx)
 	stores, _, err := r.repo.GetAll(ctx, 10000, 0, "", nil, storeID)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(stores))
+	result := make([]map[string]any, len(stores))
 	for i, s := range stores {
-		result[i] = map[string]interface{}{
+		result[i] = map[string]any{
 			"Name":     s.Name,
 			"Address":  s.Address,
 			"Phone":    s.Phone,

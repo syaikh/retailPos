@@ -111,7 +111,7 @@ func TestCategoryRepository_CRUD(t *testing.T) {
 
 	t.Run("GetAllCategories", func(t *testing.T) {
 		prefix := "GetAllCat-" + t.Name()
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			c := &Category{Name: fmt.Sprintf("%s-%d", prefix, i), IsActive: true}
 			require.NoError(t, repo.CreateCategory(ctx, c))
 		}

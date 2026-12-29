@@ -85,9 +85,9 @@ func (h *Handler) handleHealth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	connected, kind := h.printer.Status()
-	writeJSON(w, http.StatusOK, map[string]interface{}{
+	writeJSON(w, http.StatusOK, map[string]any{
 		"ok": true,
-		"printer": map[string]interface{}{
+		"printer": map[string]any{
 			"connected": connected,
 			"type":      kind,
 		},
@@ -104,7 +104,7 @@ func (h *Handler) handlePrinter(w http.ResponseWriter, r *http.Request) {
 	if !connected {
 		status = "unavailable"
 	}
-	writeJSON(w, http.StatusOK, map[string]interface{}{
+	writeJSON(w, http.StatusOK, map[string]any{
 		"id":     "receipt",
 		"name":   "Thermal Printer",
 		"type":   kind,
@@ -185,8 +185,8 @@ func (h *Handler) handlePrint(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) listJobs(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]interface{}{"jobs": h.store.List()})
+func (h *Handler) listJobs(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"jobs": h.store.List()})
 }
 
 func (h *Handler) handleJob(w http.ResponseWriter, r *http.Request) {
@@ -227,7 +227,7 @@ func (h *Handler) handleJob(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func writeJSON(w http.ResponseWriter, status int, body interface{}) {
+func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(body); err != nil {

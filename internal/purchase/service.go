@@ -114,10 +114,7 @@ func (s *service) CreateDraft(ctx context.Context, po *Order, items []OrderItem)
 		}
 		seen[item.ProductID] = true
 		productIDs[i] = item.ProductID
-		items[i].Subtotal = item.QtyOrdered*item.UnitCost - item.DiscountAmount
-		if items[i].Subtotal < 0 {
-			items[i].Subtotal = 0
-		}
+		items[i].Subtotal = max(item.QtyOrdered*item.UnitCost-item.DiscountAmount, 0)
 		po.Subtotal += items[i].Subtotal
 	}
 
@@ -132,10 +129,7 @@ func (s *service) CreateDraft(ctx context.Context, po *Order, items []OrderItem)
 		}
 	}
 
-	po.GrandTotal = po.Subtotal - po.DiscountAmount - po.TaxAmount
-	if po.GrandTotal < 0 {
-		po.GrandTotal = 0
-	}
+	po.GrandTotal = max(po.Subtotal-po.DiscountAmount-po.TaxAmount, 0)
 
 	tx, err := s.repo.BeginTx(ctx)
 	if err != nil {
@@ -202,16 +196,10 @@ func (s *service) UpdateDraft(ctx context.Context, id int, po *Order, items []Or
 			return ErrDuplicatePOItem
 		}
 		seen[item.ProductID] = true
-		items[i].Subtotal = item.QtyOrdered*item.UnitCost - item.DiscountAmount
-		if items[i].Subtotal < 0 {
-			items[i].Subtotal = 0
-		}
+		items[i].Subtotal = max(item.QtyOrdered*item.UnitCost-item.DiscountAmount, 0)
 		po.Subtotal += items[i].Subtotal
 	}
-	po.GrandTotal = po.Subtotal - po.DiscountAmount - po.TaxAmount
-	if po.GrandTotal < 0 {
-		po.GrandTotal = 0
-	}
+	po.GrandTotal = max(po.Subtotal-po.DiscountAmount-po.TaxAmount, 0)
 
 	productIDs := make([]int, len(items))
 	for i, item := range items {
@@ -532,14 +520,11 @@ func (s *service) CreateGoodsReceipt(ctx context.Context, poID, userID, storeID 
 	gr.Items = grItems
 
 	for start := 0; start < len(reqItems); start += maxBatchSize {
-		end := start + maxBatchSize
-		if end > len(reqItems) {
-			end = len(reqItems)
-		}
+		end := min(start+maxBatchSize, len(reqItems))
 		chunk := reqItems[start:end]
 
 		chunkValueStrings := make([]string, 0, len(chunk))
-		chunkValueArgs := make([]interface{}, 0, len(chunk)*2)
+		chunkValueArgs := make([]any, 0, len(chunk)*2)
 		for i, reqItem := range chunk {
 			chunkValueStrings = append(chunkValueStrings, fmt.Sprintf("($%d::int,$%d::int)", i*2+1, i*2+2))
 			chunkValueArgs = append(chunkValueArgs, reqItem.PurchaseOrderItemID, reqItem.QtyGood+reqItem.QtyDamaged)

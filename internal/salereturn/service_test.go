@@ -79,16 +79,16 @@ func (m *stubAdjuster) ApplyReturnAdjustment(_ context.Context, _ pgx.Tx, adj sh
 
 type stubBus struct {
 	topics []string
-	sents  []interface{}
+	sents  []any
 }
 
-func (m *stubBus) Publish(_ context.Context, topic string, event interface{}) error {
+func (m *stubBus) Publish(_ context.Context, topic string, event any) error {
 	m.topics = append(m.topics, topic)
 	m.sents = append(m.sents, event)
 	return nil
 }
 
-func (m *stubBus) PublishCritical(ctx context.Context, topic string, event interface{}) error {
+func (m *stubBus) PublishCritical(ctx context.Context, topic string, event any) error {
 	return m.Publish(ctx, topic, event)
 }
 

@@ -193,8 +193,8 @@ func TestBroadcastStockUpdate_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	adminClient := registerClient(t, hub, 2, store1, true)
@@ -236,8 +236,8 @@ func TestBroadcastSaleCreated_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	drainMessages(regularClient.send)
@@ -261,8 +261,8 @@ func TestBroadcastProductUpdate_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	adminClient := registerClient(t, hub, 2, store1, true)
@@ -326,7 +326,7 @@ func TestBroadcastPOReceived_AdminReceivesWithStoreID(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
+	store1 := new(1)
 	client := registerClient(t, hub, 1, nil, true)
 	drainMessages(client.send)
 
@@ -388,7 +388,7 @@ func TestBroadcastPOEvents(t *testing.T) {
 				client := registerClient(t, hub, 1, nil, true)
 				drainMessages(client.send)
 
-				var evt interface{}
+				var evt any
 				switch tc.broadcastType {
 				case EventPOCreated:
 					evt = POCreatedEvent{POID: 42, PONumber: "PO-042"}
@@ -425,13 +425,13 @@ func TestBroadcastPOEvents(t *testing.T) {
 				go hub.Run()
 				defer hub.Shutdown()
 
-				store1 := intPtr(1)
-				store2 := intPtr(2)
+				store1 := new(1)
+				store2 := new(2)
 
 				regularClient := registerClient(t, hub, 1, store2, false)
 				drainMessages(regularClient.send)
 
-				var evt interface{}
+				var evt any
 				switch tc.broadcastType {
 				case EventPOCreated:
 					evt = POCreatedEvent{POID: 1, PONumber: "PO-001", StoreID: store1}
@@ -466,8 +466,8 @@ func TestBroadcastPOReceived_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	drainMessages(regularClient.send)
@@ -492,8 +492,8 @@ func TestBroadcastLowStockAlert_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	drainMessages(regularClient.send)
@@ -547,8 +547,8 @@ func TestBroadcastStockOpnameStatus_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	adminClient := registerClient(t, hub, 2, store1, true)
@@ -621,8 +621,8 @@ func TestBroadcastReturnApprovalRequested_StoreFiltering(t *testing.T) {
 	go hub.Run()
 	defer hub.Shutdown()
 
-	store1 := intPtr(1)
-	store2 := intPtr(2)
+	store1 := new(1)
+	store2 := new(2)
 
 	regularClient := registerClient(t, hub, 1, store2, false)
 	adminClient := registerClient(t, hub, 2, store1, true)

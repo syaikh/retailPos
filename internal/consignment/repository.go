@@ -1812,14 +1812,14 @@ func isStaleVisit(lastVisitAt *string) bool {
 }
 
 func joinConds(conds []string) string {
-	out := ""
+	var out strings.Builder
 	for i, c := range conds {
 		if i > 0 {
-			out += " AND "
+			out.WriteString(" AND ")
 		}
-		out += c
+		out.WriteString(c)
 	}
-	return out
+	return out.String()
 }
 
 // appendPage appends LIMIT/OFFSET for paged requests (limit > 0), or the

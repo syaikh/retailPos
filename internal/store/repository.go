@@ -101,7 +101,7 @@ func (r *Repository) ReadinessDetails(ctx context.Context, storeID int) (*Readin
 
 func (r *Repository) GetAll(ctx context.Context, limit, offset int, search string, isActive *bool, storeID *int) ([]Store, int, error) {
 	where := "1=1"
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 
 	// Store-boundary filter: a store-scoped caller only sees their own store;
@@ -212,7 +212,7 @@ func (r *Repository) Delete(ctx context.Context, id int) error {
 
 func (r *Repository) GetAllActive(ctx context.Context, storeID *int) ([]Store, error) {
 	where := "is_active = true"
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		where += " AND id = $1"
 		args = append(args, *storeID)
@@ -281,7 +281,7 @@ func (r *Repository) GetWarehouseByID(ctx context.Context, id int) (*Warehouse, 
 
 func (r *Repository) GetAllWarehouses(ctx context.Context, storeID *int) ([]Warehouse, error) {
 	query := "SELECT id, name, code, COALESCE(address,''), store_id, is_active, created_at FROM warehouses WHERE is_active = true"
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += " AND store_id = $1"
 		args = append(args, *storeID)

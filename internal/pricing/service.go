@@ -3,6 +3,7 @@ package pricing
 import (
 	"context"
 	"fmt"
+	"slices"
 )
 
 type Repo interface {
@@ -161,26 +162,14 @@ func validateRule(rule *Rule) error {
 	if rule.Type == "" {
 		return fmt.Errorf("%w: pricing_type is required", ErrInvalidRule)
 	}
-	validType := false
-	for _, t := range ValidPricingTypes() {
-		if rule.Type == t {
-			validType = true
-			break
-		}
-	}
+	validType := slices.Contains(ValidPricingTypes(), rule.Type)
 	if !validType {
 		return fmt.Errorf("%w: invalid pricing_type '%s'", ErrInvalidRule, rule.Type)
 	}
 	if rule.Method == "" {
 		return fmt.Errorf("%w: pricing_method is required", ErrInvalidRule)
 	}
-	validMethod := false
-	for _, m := range ValidPricingMethods() {
-		if rule.Method == m {
-			validMethod = true
-			break
-		}
-	}
+	validMethod := slices.Contains(ValidPricingMethods(), rule.Method)
 	if !validMethod {
 		return fmt.Errorf("%w: invalid pricing_method '%s'", ErrInvalidRule, rule.Method)
 	}

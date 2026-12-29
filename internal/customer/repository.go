@@ -48,7 +48,7 @@ func (r *Repository) GetByPhone(ctx context.Context, phone string, storeID *int)
 		       c.loyalty_points, c.total_spent, c.last_purchase_at, c.note, c.is_active, c.is_walk_in, c.store_id, c.created_at, c.updated_at
 		FROM customers c
 		WHERE c.phone = $1`
-	args := []interface{}{phone}
+	args := []any{phone}
 	if storeID != nil {
 		query += " AND (c.store_id = $2 OR c.is_walk_in = true)"
 		args = append(args, *storeID)
@@ -80,7 +80,7 @@ func (r *Repository) GetCustomerByID(ctx context.Context, id int, storeID *int) 
 		       c.loyalty_points, c.total_spent, c.last_purchase_at, c.note, c.is_active, c.is_walk_in, c.store_id, c.created_at, c.updated_at
 		FROM customers c
 		WHERE c.id = $1`
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += " AND (c.store_id = $2 OR c.is_walk_in = true)"
 		args = append(args, *storeID)
@@ -104,7 +104,7 @@ func (r *Repository) GetCustomerByID(ctx context.Context, id int, storeID *int) 
 }
 
 func (r *Repository) GetAllCustomers(ctx context.Context, limit, offset int, search string, isActive *bool, storeID *int, customerGroupID *int) ([]Customer, int, error) {
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 	countQuery := `SELECT COUNT(*) FROM customers WHERE is_walk_in = false`
 	if storeID != nil {
@@ -135,7 +135,7 @@ func (r *Repository) GetAllCustomers(ctx context.Context, limit, offset int, sea
 	                 c.loyalty_points, c.total_spent, c.last_purchase_at, c.note, c.is_active, c.is_walk_in, c.store_id, c.created_at, c.updated_at
 	          FROM customers c
 	          WHERE c.is_walk_in = false`
-	queryArgs := []interface{}{}
+	queryArgs := []any{}
 	argIdx2 := 1
 	if storeID != nil {
 		query += fmt.Sprintf(" AND c.store_id = $%d", argIdx2)
@@ -204,7 +204,7 @@ func (r *Repository) UpdateCustomer(ctx context.Context, customer *Customer, id 
 		UPDATE customers
 		SET name = $1, phone = $2, email = $3, address = $4, tax_id = $5, note = $6, is_active = $7, customer_group_id = $8, updated_at = NOW()
 		WHERE id = $9`
-	args := []interface{}{customer.Name, customer.Phone, customer.Email, customer.Address, customer.TaxID, customer.Note, customer.IsActive, customer.CustomerGroupID, id}
+	args := []any{customer.Name, customer.Phone, customer.Email, customer.Address, customer.TaxID, customer.Note, customer.IsActive, customer.CustomerGroupID, id}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -215,7 +215,7 @@ func (r *Repository) UpdateCustomer(ctx context.Context, customer *Customer, id 
 
 func (r *Repository) DeleteCustomer(ctx context.Context, id int, storeID *int) error {
 	query := `UPDATE customers SET is_active = false, updated_at = NOW() WHERE id = $1`
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -226,7 +226,7 @@ func (r *Repository) DeleteCustomer(ctx context.Context, id int, storeID *int) e
 
 func (r *Repository) BulkUpdateCustomersStatus(ctx context.Context, ids []int, isActive bool, storeID *int) error {
 	query := `UPDATE customers SET is_active = $1, updated_at = NOW() WHERE id = ANY($2) AND is_walk_in = false`
-	args := []interface{}{isActive, ids}
+	args := []any{isActive, ids}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -237,7 +237,7 @@ func (r *Repository) BulkUpdateCustomersStatus(ctx context.Context, ids []int, i
 
 func (r *Repository) BulkDeleteCustomers(ctx context.Context, ids []int, storeID *int) error {
 	query := `UPDATE customers SET is_active = false, updated_at = NOW() WHERE id = ANY($1) AND is_walk_in = false`
-	args := []interface{}{ids}
+	args := []any{ids}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -252,7 +252,7 @@ func (r *Repository) GetAllCustomersForExport(ctx context.Context, storeID *int)
 		       c.loyalty_points, c.total_spent, c.last_purchase_at, c.note, c.is_active, c.is_walk_in, c.store_id, c.created_at, c.updated_at
 		FROM customers c
 		WHERE c.is_walk_in = false`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += " AND (store_id IS NULL OR store_id = $1)"
 		args = append(args, *storeID)
@@ -308,7 +308,7 @@ func (r *Repository) BulkUpsertCustomers(ctx context.Context, records []ImportRo
 
 	existingMap := make(map[string]int, len(validRecords))
 	lookupQuery := "SELECT id, phone FROM customers WHERE phone = ANY($1) AND is_walk_in = false"
-	lookupArgs := []interface{}{phones}
+	lookupArgs := []any{phones}
 	if storeID != nil {
 		lookupQuery += " AND (store_id IS NULL OR store_id = $2)"
 		lookupArgs = append(lookupArgs, *storeID)
@@ -343,7 +343,7 @@ func (r *Repository) BulkUpsertCustomers(ctx context.Context, records []ImportRo
 
 	if len(updateRecords) > 0 {
 		valueStrings := make([]string, 0, len(updateRecords))
-		valueArgs := make([]interface{}, 0, len(updateRecords)*7)
+		valueArgs := make([]any, 0, len(updateRecords)*7)
 		for i, rec := range updateRecords {
 			offset := len(valueArgs)
 			valueStrings = append(valueStrings, fmt.Sprintf("($%d, $%d, $%d, $%d, $%d, $%d::boolean, $%d::int)", offset+1, offset+2, offset+3, offset+4, offset+5, offset+6, offset+7))
@@ -377,7 +377,7 @@ func (r *Repository) BulkUpsertCustomers(ctx context.Context, records []ImportRo
 			storeIDVal = *storeID
 		}
 		valueStrings := make([]string, 0, len(insertRecords))
-		valueArgs := make([]interface{}, 0, len(insertRecords)*8)
+		valueArgs := make([]any, 0, len(insertRecords)*8)
 		for _, rec := range insertRecords {
 			offset := len(valueArgs)
 			valueStrings = append(valueStrings, fmt.Sprintf("($%d, $%d, NULLIF($%d, ''), NULLIF($%d, ''), NULLIF($%d, ''), $%d, $%d, false, $%d)", offset+1, offset+2, offset+3, offset+4, offset+5, offset+6, offset+7, offset+8))

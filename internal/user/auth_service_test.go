@@ -202,11 +202,11 @@ func TestValidateSession(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	var body map[string]interface{}
+	var body map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &body)
 	require.NoError(t, err)
 
-	user := body["user"].(map[string]interface{})
+	user := body["user"].(map[string]any)
 	assert.Equal(t, float64(42), user["id"])
 	assert.Equal(t, "manager", user["username"])
 	assert.Equal(t, "manager", user["role"])
@@ -214,7 +214,7 @@ func TestValidateSession(t *testing.T) {
 	sid := user["store_id"].(float64)
 	assert.Equal(t, float64(7), sid)
 
-	perms := body["permissions"].([]interface{})
+	perms := body["permissions"].([]any)
 	assert.Equal(t, 2, len(perms))
 }
 
@@ -229,16 +229,16 @@ func TestValidateSession_EmptyContext(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	var body map[string]interface{}
+	var body map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &body)
 	require.NoError(t, err)
 
-	user := body["user"].(map[string]interface{})
+	user := body["user"].(map[string]any)
 	assert.Equal(t, float64(0), user["id"])
 	assert.Equal(t, "", user["username"])
 	assert.Equal(t, "", user["role"])
 
-	perms := body["permissions"].([]interface{})
+	perms := body["permissions"].([]any)
 	assert.Equal(t, 0, len(perms))
 }
 
@@ -635,7 +635,7 @@ func TestAuthService_Login_RateLimitedByIP(t *testing.T) {
 	testIP := "203.0.113.50"
 
 	// Insert rate limit threshold audit logs for this IP
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		_, err := dbPool.Exec(ctx, `
 			INSERT INTO audit_logs (action, entity_type, ip_address, created_at)
 			VALUES ('login_failed', 'auth', $1::inet, NOW())

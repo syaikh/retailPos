@@ -14,9 +14,9 @@ import (
 
 type noopBus struct{}
 
-func (noopBus) Publish(ctx context.Context, topic string, event interface{}) error { return nil }
+func (noopBus) Publish(ctx context.Context, topic string, event any) error { return nil }
 
-func (noopBus) PublishCritical(ctx context.Context, topic string, event interface{}) error {
+func (noopBus) PublishCritical(ctx context.Context, topic string, event any) error {
 	return nil
 }
 

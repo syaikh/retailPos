@@ -6,7 +6,7 @@ import "time"
 // EFFECTIVE status: a pending return whose approval window elapsed without a
 // decision displays as 'expired' even though no sweeper has flipped the rows
 // yet (lazy expiry, PRD §12.3 #16).
-func presentReturn(ret *Return) map[string]interface{} {
+func presentReturn(ret *Return) map[string]any {
 	if ret == nil {
 		return nil
 	}
@@ -15,17 +15,17 @@ func presentReturn(ret *Return) map[string]interface{} {
 		status = ReturnStatusExpired
 	}
 
-	items := make([]map[string]interface{}, 0, len(ret.Items))
+	items := make([]map[string]any, 0, len(ret.Items))
 	for _, it := range ret.Items {
-		reps := make([]map[string]interface{}, 0, len(it.Replacements))
+		reps := make([]map[string]any, 0, len(it.Replacements))
 		for _, rep := range it.Replacements {
-			reps = append(reps, map[string]interface{}{
+			reps = append(reps, map[string]any{
 				"id":         rep.ID,
 				"product_id": rep.ProductID,
 				"quantity":   rep.Quantity,
 			})
 		}
-		items = append(items, map[string]interface{}{
+		items = append(items, map[string]any{
 			"id":           it.ID,
 			"sale_item_id": it.SaleItemID,
 			"product_id":   it.ProductID,
@@ -43,9 +43,9 @@ func presentReturn(ret *Return) map[string]interface{} {
 		})
 	}
 
-	payments := make([]map[string]interface{}, 0, len(ret.Payments))
+	payments := make([]map[string]any, 0, len(ret.Payments))
 	for _, p := range ret.Payments {
-		payments = append(payments, map[string]interface{}{
+		payments = append(payments, map[string]any{
 			"id":                  p.ID,
 			"payment_method_id":   p.PaymentMethodID,
 			"payment_method_code": p.PaymentMethodCode,
@@ -53,7 +53,7 @@ func presentReturn(ret *Return) map[string]interface{} {
 		})
 	}
 
-	out := map[string]interface{}{
+	out := map[string]any{
 		"id":                  ret.ID,
 		"return_number":       ret.ReturnNumber,
 		"original_sale_id":    ret.OriginalSaleID,
@@ -84,7 +84,7 @@ func presentReturn(ret *Return) map[string]interface{} {
 		if approvalStatus == "pending" && time.Now().After(a.ExpiresAt) {
 			approvalStatus = "expired"
 		}
-		out["approval"] = map[string]interface{}{
+		out["approval"] = map[string]any{
 			"id":              a.ID,
 			"requested_by":    a.RequestedBy,
 			"approved_by":     a.ApprovedBy,
@@ -99,8 +99,8 @@ func presentReturn(ret *Return) map[string]interface{} {
 	return out
 }
 
-func presentReturns(returns []Return) []map[string]interface{} {
-	out := make([]map[string]interface{}, 0, len(returns))
+func presentReturns(returns []Return) []map[string]any {
+	out := make([]map[string]any, 0, len(returns))
 	for i := range returns {
 		out = append(out, presentReturn(&returns[i]))
 	}

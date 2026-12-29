@@ -201,7 +201,7 @@ func TestListJobs_Limit(t *testing.T) {
 	store := NewInMemoryStore()
 	e := NewEngine(store)
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		_, _ = e.CreateJob(context.Background(), "products", "1.0.0", "test.csv", 1, 1)
 	}
 

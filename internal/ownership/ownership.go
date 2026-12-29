@@ -7,6 +7,8 @@
 // helper stays usable across modules.
 package ownership
 
+import "slices"
+
 import "retail-pos-system/internal/permissions"
 
 // Scope is the row-level visibility constraint for an ownership-scoped
@@ -70,12 +72,7 @@ func Resolve(currentUserID int, canAccessAll bool, requestedUserID *int) Scope {
 // CanAccessAll reports whether the caller's permission list includes the code
 // that grants access to all rows of the resource.
 func CanAccessAll(userPerms []string, allAccessPermission permissions.Code) bool {
-	for _, p := range userPerms {
-		if p == string(allAccessPermission) {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(userPerms, string(allAccessPermission))
 }
 
 // CanAccess reports whether the caller may access a row owned by ownerID.

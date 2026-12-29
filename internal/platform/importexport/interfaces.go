@@ -20,5 +20,5 @@ type AdapterRegistryProvider interface {
 
 type Validator interface {
 	Name() string
-	Validate(ctx context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError
+	Validate(ctx context.Context, s importexportshared.ModuleSchema, rows []map[string]any, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError
 }

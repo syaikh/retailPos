@@ -188,7 +188,7 @@ func TestCustomerMapToEntity(t *testing.T) {
 	a := &adapter{}
 
 	t.Run("valid row", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "John",
 			"Phone":    "081234",
 			"Email":    "john@example.com",
@@ -210,13 +210,13 @@ func TestCustomerMapToEntity(t *testing.T) {
 	})
 
 	t.Run("empty name", func(t *testing.T) {
-		row := map[string]interface{}{"Name": ""}
+		row := map[string]any{"Name": ""}
 		_, err := a.MapToEntity(context.TODO(), importexportshared.ModuleSchema{}, row)
 		assert.Error(t, err)
 	})
 
 	t.Run("storeID", func(t *testing.T) {
-		row := map[string]interface{}{"Name": "Jane", "_store_id": 42}
+		row := map[string]any{"Name": "Jane", "_store_id": 42}
 		entity, err := a.MapToEntity(context.TODO(), importexportshared.ModuleSchema{}, row)
 		require.NoError(t, err)
 		cRow := entity.(ImportRow)

@@ -26,7 +26,7 @@ const AuditRetentionDays = 365
 
 // nullIfEmpty returns nil for an empty string so the column stores NULL rather
 // than an empty string.
-func nullIfEmpty(s string) interface{} {
+func nullIfEmpty(s string) any {
 	if s == "" {
 		return nil
 	}
@@ -70,7 +70,7 @@ func (r *Repository) CreateAuditLogTx(ctx context.Context, tx pgx.Tx, log *Log) 
 // insertAuditLog persists a single audit row against the given query execer
 // (either the pool or a pgx.Tx). `userID` is passed separately so a dangling
 // reference can be retried as NULL without mutating the caller's Log.
-func (r *Repository) insertAuditLog(ctx context.Context, qx queryExecer, log *Log, ipAddr interface{}, userID any) error {
+func (r *Repository) insertAuditLog(ctx context.Context, qx queryExecer, log *Log, ipAddr any, userID any) error {
 	return qx.QueryRow(ctx, `
 		INSERT INTO audit_logs (user_id, store_id, role, action, entity_type, entity_id, ip_address, user_agent, old_values, new_values, description, correlation_id)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -87,7 +87,7 @@ func isForeignKeyViolation(err error) bool {
 }
 
 func (r *Repository) createAuditLog(ctx context.Context, qx queryExecer, log *Log) error {
-	var ipAddr interface{}
+	var ipAddr any
 	if log.IPAddress != "" {
 		ipAddr = log.IPAddress
 	}
@@ -166,7 +166,7 @@ func (r *Repository) GetAuditLogs(ctx context.Context, limit, offset int, cursor
 	var total int
 
 	query := `SELECT COUNT(*) FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id WHERE 1=1`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (al.store_id IS NULL OR al.store_id = $%d)", len(args)+1)
 		args = append(args, *storeID)
@@ -206,7 +206,7 @@ func (r *Repository) GetAuditLogs(ctx context.Context, limit, offset int, cursor
 	}
 
 	query = `SELECT al.id, al.user_id, al.store_id, COALESCE(s.name, ''), COALESCE(u.username, 'Unknown'), COALESCE(al.role, ''), al.action, al.entity_type, al.entity_id, COALESCE(al.ip_address::text, ''), COALESCE(al.user_agent, ''), to_char(al.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD"T"HH24:MI:SS+07:00'), COALESCE(al.description, ''), COALESCE(al.old_values, '{}'::jsonb), COALESCE(al.new_values, '{}'::jsonb), COALESCE(al.correlation_id, ''), al.created_at FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id LEFT JOIN stores s ON al.store_id = s.id WHERE 1=1`
-	args2 := []interface{}{}
+	args2 := []any{}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (al.store_id IS NULL OR al.store_id = $%d)", len(args2)+1)
 		args2 = append(args2, *storeID)
@@ -310,7 +310,7 @@ func (r *Repository) GetAuditLogByID(ctx context.Context, id int, storeID *int) 
 		LEFT JOIN users u ON al.user_id = u.id
 		LEFT JOIN stores s ON al.store_id = s.id
 		WHERE al.id = $1`
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += " AND (al.store_id IS NULL OR al.store_id = $2)"
 		args = append(args, *storeID)

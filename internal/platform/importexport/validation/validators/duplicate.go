@@ -14,7 +14,7 @@ func (v *DuplicateValidator) Name() string {
 	return "duplicate"
 }
 
-func (v *DuplicateValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (v *DuplicateValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]any, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	if len(s.BusinessKeys) == 0 {
 		return nil
 	}
@@ -45,7 +45,7 @@ func (v *DuplicateValidator) Validate(_ context.Context, s importexportshared.Mo
 	return errs
 }
 
-func buildBusinessKey(keys []string, row map[string]interface{}) string {
+func buildBusinessKey(keys []string, row map[string]any) string {
 	parts := make([]string, 0, len(keys))
 	for _, k := range keys {
 		v, ok := row[k]

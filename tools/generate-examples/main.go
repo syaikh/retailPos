@@ -23,16 +23,16 @@ type moduleDef struct {
 	refKey   string // reference key column (e.g. "Name", "Code") for extracting ref values
 	refLabel string // display label for the reference column
 	refData  map[string][]string
-	dataRows []map[string]interface{}
+	dataRows []map[string]any
 }
 
 // canonical reference data — all entries used across modules
 var canonicalRefs = struct {
-	categories []map[string]interface{}
-	brands     []map[string]interface{}
-	uoms       []map[string]interface{}
+	categories []map[string]any
+	brands     []map[string]any
+	uoms       []map[string]any
 }{
-	categories: []map[string]interface{}{
+	categories: []map[string]any{
 		{"Name": "Elektronik", "Slug": "elektronik", "Description": "Electronic devices and accessories", "IsActive": true},
 		{"Name": "Pakaian", "Slug": "pakaian", "Description": "Clothing and apparel", "IsActive": true},
 		{"Name": "Makanan & Minuman", "Slug": "makanan-minuman", "Description": "Food and beverage products", "IsActive": true},
@@ -44,7 +44,7 @@ var canonicalRefs = struct {
 		{"Name": "Mainan", "Slug": "mainan", "Description": "Toys and games", "IsActive": true},
 		{"Name": "Buku & Alat Tulis", "Slug": "buku-alat-tulis", "Description": "Books and stationery", "IsActive": true},
 	},
-	brands: []map[string]interface{}{
+	brands: []map[string]any{
 		{"Name": "Nike", "Description": "Sports footwear and apparel", "IsActive": true},
 		{"Name": "Adidas", "Description": "Performance sportswear", "IsActive": true},
 		{"Name": "Samsung", "Description": "Consumer electronics", "IsActive": true},
@@ -56,7 +56,7 @@ var canonicalRefs = struct {
 		{"Name": "Mayora", "Description": "Snacks and confectionery", "IsActive": true},
 		{"Name": "Wings", "Description": "Household and personal care", "IsActive": true},
 	},
-	uoms: []map[string]interface{}{
+	uoms: []map[string]any{
 		{"Code": "PCS", "Name": "Pieces", "Description": "Individual units", "IsActive": true},
 		{"Code": "KG", "Name": "Kilogram", "Description": "Weight in kilograms", "IsActive": true},
 		{"Code": "LTR", "Name": "Liter", "Description": "Volume in liters", "IsActive": true},
@@ -71,7 +71,7 @@ var canonicalRefs = struct {
 }
 
 // refValues extracts reference key values (e.g., "Name", "Code") from a data slice.
-func refValues(rows []map[string]interface{}, key string) []string {
+func refValues(rows []map[string]any, key string) []string {
 	vals := make([]string, 0, len(rows))
 	for _, r := range rows {
 		if v, ok := r[key]; ok {
@@ -121,7 +121,7 @@ func main() {
 		{
 			filename: "example_customers_filled.xlsx",
 			schema:   customer.Schema,
-			dataRows: []map[string]interface{}{
+			dataRows: []map[string]any{
 				{"Name": "John Doe", "Phone": "081234567890", "Email": "john@example.com", "Address": "Jl. Merdeka No. 10, Jakarta", "Note": "Regular customer", "IsActive": true},
 				{"Name": "PT Maju Jaya", "Phone": "0211234567", "Email": "info@majujaya.com", "Address": "Jl. Sudirman Kav. 25, Jakarta", "Note": "Corporate account", "IsActive": true},
 				{"Name": "Sari Store", "Phone": "087812345678", "Email": "", "Address": "Jl. Ahmad Yani No. 45, Bandung", "Note": "New customer", "IsActive": true},
@@ -138,7 +138,7 @@ func main() {
 			filename: "example_products_filled.xlsx",
 			schema:   product.Schema,
 			refData:  productsRefData,
-			dataRows: []map[string]interface{}{
+			dataRows: []map[string]any{
 				{"SKU": "SKU001", "Name": "T-Shirt Cotton", "Barcode": "8991234567890", "Category": "Pakaian", "Brand": "Nike", "Price": 150000, "Cost": 90000, "Status": "active", "UnitOfMeasure": "PCS"},
 				{"SKU": "SKU002", "Name": "Running Shoes Pro", "Barcode": "", "Category": "Pakaian", "Brand": "Adidas", "Price": 350000, "Cost": 250000, "Status": "active", "UnitOfMeasure": "PCS"},
 				{"SKU": "SKU003", "Name": "Mineral Water 600ml", "Barcode": "8998765432109", "Category": "Minuman", "Brand": "Aqua", "Price": 5000, "Cost": 3000, "Status": "active", "UnitOfMeasure": "PCS"},
@@ -162,7 +162,7 @@ func main() {
 	}
 }
 
-func generateExample(eng *template.Engine, outDir, filename string, s schema.ModuleSchema, refData map[string][]string, dataRows []map[string]interface{}) error {
+func generateExample(eng *template.Engine, outDir, filename string, s schema.ModuleSchema, refData map[string][]string, dataRows []map[string]any) error {
 	var buf bytes.Buffer
 	if err := eng.Generate(s, refData, &buf); err != nil {
 		return fmt.Errorf("generate template: %w", err)

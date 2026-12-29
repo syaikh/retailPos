@@ -119,7 +119,7 @@ func TestRepository_GetAllPurchaseOrders(t *testing.T) {
 	prodID := insertTestProduct(ctx, t, "REPO-LIST", "Repo List", 10000, 100)
 	userID := insertTestUser(ctx, t, "repo_list_user")
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		po := &Order{SupplierID: supplierID, StoreID: 1, Status: StatusDraft, CreatedBy: userID, UpdatedBy: userID}
 		items := []OrderItem{{ProductID: prodID, QtyOrdered: 1, UnitCost: 5000, ProductName: "Repo List", SKU: "REPO-LIST"}}
 		tx, err := repo.BeginTx(ctx)

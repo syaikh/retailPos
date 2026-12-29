@@ -119,7 +119,7 @@ func templateColumns(s schema.ModuleSchema) []schema.ColumnSchema {
 	return cols
 }
 
-func fillXLSX(t *testing.T, templateData []byte, s schema.ModuleSchema, rows []map[string]interface{}) []byte {
+func fillXLSX(t *testing.T, templateData []byte, s schema.ModuleSchema, rows []map[string]any) []byte {
 	t.Helper()
 	wb, err := excelize.OpenReader(bytes.NewReader(templateData))
 	require.NoError(t, err)
@@ -145,7 +145,7 @@ func fillXLSX(t *testing.T, templateData []byte, s schema.ModuleSchema, rows []m
 	return buf.Bytes()
 }
 
-func doRoundtrip(t *testing.T, module string, s schema.ModuleSchema, rows []map[string]interface{}, expectedInsert, expectedErr int) {
+func doRoundtrip(t *testing.T, module string, s schema.ModuleSchema, rows []map[string]any, expectedInsert, expectedErr int) {
 	t.Helper()
 	ctx := context.Background()
 
@@ -175,9 +175,9 @@ func TestRoundtrip_Brands_100Rows(t *testing.T) {
 	truncate("brands")
 	prefix := runID + "_BR"
 
-	rows := make([]map[string]interface{}, 100)
-	for i := 0; i < 100; i++ {
-		rows[i] = map[string]interface{}{
+	rows := make([]map[string]any, 100)
+	for i := range 100 {
+		rows[i] = map[string]any{
 			"Name":        fmt.Sprintf("%s_Brand_%d", prefix, i+1),
 			"Description": fmt.Sprintf("Roundtrip test brand %d", i+1),
 			"IsActive":    "true",
@@ -199,9 +199,9 @@ func TestRoundtrip_Categories_100Rows(t *testing.T) {
 	truncate("categories")
 	prefix := runID + "_CAT"
 
-	rows := make([]map[string]interface{}, 100)
-	for i := 0; i < 100; i++ {
-		rows[i] = map[string]interface{}{
+	rows := make([]map[string]any, 100)
+	for i := range 100 {
+		rows[i] = map[string]any{
 			"Name":        fmt.Sprintf("%s_Category_%d", prefix, i+1),
 			"Slug":        fmt.Sprintf("rt-cat-%d", i+1),
 			"Description": fmt.Sprintf("Roundtrip test category %d", i+1),
@@ -224,10 +224,10 @@ func TestRoundtrip_UOMs_100Rows(t *testing.T) {
 	truncate("units_of_measure")
 	prefix := runID + "_UOM"
 
-	rows := make([]map[string]interface{}, 100)
-	for i := 0; i < 100; i++ {
+	rows := make([]map[string]any, 100)
+	for i := range 100 {
 		code := fmt.Sprintf("U%d", i+1)
-		rows[i] = map[string]interface{}{
+		rows[i] = map[string]any{
 			"Code":        code,
 			"Name":        fmt.Sprintf("%s_Name_%d", prefix, i+1),
 			"Description": fmt.Sprintf("Roundtrip test UOM %d", i+1),
@@ -250,9 +250,9 @@ func TestRoundtrip_Customers_100Rows(t *testing.T) {
 	truncate("customers")
 	prefix := runID + "_CUST"
 
-	rows := make([]map[string]interface{}, 100)
-	for i := 0; i < 100; i++ {
-		rows[i] = map[string]interface{}{
+	rows := make([]map[string]any, 100)
+	for i := range 100 {
+		rows[i] = map[string]any{
 			"Name":     fmt.Sprintf("%s_Customer_%d", prefix, i+1),
 			"Phone":    fmt.Sprintf("08%09d", i+1),
 			"Email":    fmt.Sprintf("cust%d@roundtrip.test", i+1),
@@ -302,10 +302,10 @@ func TestRoundtrip_Products_100Rows(t *testing.T) {
 	}
 
 	pPrefix := runID + "_PROD"
-	rows := make([]map[string]interface{}, 100)
-	for i := 0; i < 100; i++ {
+	rows := make([]map[string]any, 100)
+	for i := range 100 {
 		refIdx := (i % 10) + 1
-		rows[i] = map[string]interface{}{
+		rows[i] = map[string]any{
 			"SKU":           fmt.Sprintf("%s_SKU_%d", pPrefix, i+1),
 			"Name":          fmt.Sprintf("%s_Product_%d", pPrefix, i+1),
 			"Barcode":       "",

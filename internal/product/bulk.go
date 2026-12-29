@@ -14,7 +14,7 @@ func (r *Repository) BulkUpdateProductStatus(ctx context.Context, ids []int, sta
 		return nil
 	}
 	query := "UPDATE products SET status = $1 WHERE id = ANY($2)"
-	args := []interface{}{status, ids}
+	args := []any{status, ids}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -34,37 +34,37 @@ func (r *Repository) BulkUpsertProduct(ctx context.Context, p ImportPayload) (in
 	err = tx.QueryRow(ctx, "SELECT id FROM products WHERE sku = $1 AND deleted_at IS NULL", p.SKU).Scan(&existingID)
 	isUpdate := err == nil
 
-	var barcode interface{}
+	var barcode any
 	if p.Barcode != nil {
 		barcode = *p.Barcode
 	} else {
 		barcode = nil
 	}
-	var categoryID interface{}
+	var categoryID any
 	if p.CategoryID != nil {
 		categoryID = *p.CategoryID
 	} else {
 		categoryID = nil
 	}
-	var brandID interface{}
+	var brandID any
 	if p.BrandID != nil {
 		brandID = *p.BrandID
 	} else {
 		brandID = nil
 	}
-	var uomID interface{}
+	var uomID any
 	if p.UnitOfMeasureID != nil {
 		uomID = *p.UnitOfMeasureID
 	} else {
 		uomID = nil
 	}
-	var weightGrams interface{}
+	var weightGrams any
 	if p.WeightGrams != nil {
 		weightGrams = *p.WeightGrams
 	} else {
 		weightGrams = nil
 	}
-	var description interface{}
+	var description any
 	if p.Description != nil {
 		description = *p.Description
 	} else {
@@ -119,39 +119,39 @@ const bulkChunkSize = 1000
 // buildInsertValues renders the VALUES tuples and args for a single multi-row
 // INSERT chunk. Argument indexes are relative to the chunk so every statement
 // starts at $1.
-func buildInsertValues(payloads []ImportPayload) ([]string, []interface{}) {
+func buildInsertValues(payloads []ImportPayload) ([]string, []any) {
 	valueStrings := make([]string, 0, len(payloads))
-	valueArgs := make([]interface{}, 0, len(payloads)*12)
+	valueArgs := make([]any, 0, len(payloads)*12)
 	for _, p := range payloads {
 		offset := len(valueArgs)
 		valueStrings = append(valueStrings, fmt.Sprintf("($%d, $%d, $%d, $%d, $%d, $%d, $%d, $%d, $%d, $%d, $%d, $%d)",
 			offset+1, offset+2, offset+3, offset+4, offset+5, offset+6, offset+7, offset+8, offset+9, offset+10, offset+11, offset+12))
 
-		var barcode interface{}
+		var barcode any
 		if p.Barcode != nil {
 			barcode = *p.Barcode
 		}
-		var categoryID interface{}
+		var categoryID any
 		if p.CategoryID != nil {
 			categoryID = *p.CategoryID
 		}
-		var brandID interface{}
+		var brandID any
 		if p.BrandID != nil {
 			brandID = *p.BrandID
 		}
-		var uomID interface{}
+		var uomID any
 		if p.UnitOfMeasureID != nil {
 			uomID = *p.UnitOfMeasureID
 		}
-		var weightGrams interface{}
+		var weightGrams any
 		if p.WeightGrams != nil {
 			weightGrams = *p.WeightGrams
 		}
-		var description interface{}
+		var description any
 		if p.Description != nil {
 			description = *p.Description
 		}
-		var storeID interface{}
+		var storeID any
 		if p.StoreID != nil {
 			storeID = *p.StoreID
 		}
@@ -167,10 +167,7 @@ func buildInsertValues(payloads []ImportPayload) ([]string, []interface{}) {
 func (r *Repository) insertProductChunks(ctx context.Context, newPayloads []ImportPayload) ([]int, error) {
 	var newIDs []int
 	for start := 0; start < len(newPayloads); start += bulkChunkSize {
-		end := start + bulkChunkSize
-		if end > len(newPayloads) {
-			end = len(newPayloads)
-		}
+		end := min(start+bulkChunkSize, len(newPayloads))
 		valueStrings, valueArgs := buildInsertValues(newPayloads[start:end])
 
 		query := fmt.Sprintf(`
@@ -263,36 +260,36 @@ type updateItem struct {
 // buildUpdateValues renders the VALUES tuples and args for a single multi-row
 // UPDATE chunk. Argument indexes are relative to the chunk so every statement
 // starts at $1.
-func buildUpdateValues(updates []updateItem) ([]string, []interface{}) {
+func buildUpdateValues(updates []updateItem) ([]string, []any) {
 	valueStrings := make([]string, 0, len(updates))
-	valueArgs := make([]interface{}, 0, len(updates)*11)
+	valueArgs := make([]any, 0, len(updates)*11)
 	for _, d := range updates {
 		offset := len(valueArgs)
 		p := d.payload
 		valueStrings = append(valueStrings, fmt.Sprintf("($%d, $%d, $%d::int, $%d::int, $%d::int, $%d::int, $%d, $%d::int, $%d::int, $%d, $%d::int)",
 			offset+1, offset+2, offset+3, offset+4, offset+5, offset+6, offset+7, offset+8, offset+9, offset+10, offset+11))
 
-		var barcode interface{}
+		var barcode any
 		if p.Barcode != nil {
 			barcode = *p.Barcode
 		}
-		var categoryID interface{}
+		var categoryID any
 		if p.CategoryID != nil {
 			categoryID = *p.CategoryID
 		}
-		var brandID interface{}
+		var brandID any
 		if p.BrandID != nil {
 			brandID = *p.BrandID
 		}
-		var uomID interface{}
+		var uomID any
 		if p.UnitOfMeasureID != nil {
 			uomID = *p.UnitOfMeasureID
 		}
-		var weightGrams interface{}
+		var weightGrams any
 		if p.WeightGrams != nil {
 			weightGrams = *p.WeightGrams
 		}
-		var description interface{}
+		var description any
 		if p.Description != nil {
 			description = *p.Description
 		}
@@ -306,10 +303,7 @@ func buildUpdateValues(updates []updateItem) ([]string, []interface{}) {
 // updateProductChunks applies updates in ≤ bulkChunkSize row statements.
 func (r *Repository) updateProductChunks(ctx context.Context, updates []updateItem) error {
 	for start := 0; start < len(updates); start += bulkChunkSize {
-		end := start + bulkChunkSize
-		if end > len(updates) {
-			end = len(updates)
-		}
+		end := min(start+bulkChunkSize, len(updates))
 		valueStrings, valueArgs := buildUpdateValues(updates[start:end])
 
 		query := fmt.Sprintf(`

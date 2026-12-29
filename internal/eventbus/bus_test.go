@@ -42,7 +42,7 @@ func TestBus_MultipleListeners(t *testing.T) {
 
 	const numListeners = 5
 	done := make(chan struct{}, numListeners)
-	for i := 0; i < numListeners; i++ {
+	for range numListeners {
 		bus.Subscribe(NewListenerFunc(
 			[]EventType{saleTopic},
 			func(ctx context.Context, event Event) error {
@@ -133,7 +133,7 @@ func TestBus_ShutdownDrainsEvents(t *testing.T) {
 		},
 	))
 
-	for i := 0; i < numEvents; i++ {
+	for range numEvents {
 		_ = bus.Publish(context.Background(), "sale.created", nil)
 	}
 
@@ -239,7 +239,7 @@ func TestBus_PublishCritical_ChannelFullPersistsToDeadLetter(t *testing.T) {
 	store := &mockDeadLetterStore{}
 	bus.SetDeadLetterStore(store)
 
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		if err := bus.Publish(context.Background(), "sale.created", nil); err != nil {
 			t.Fatalf("fill Publish #%d: %v", i, err)
 		}
@@ -305,16 +305,14 @@ func TestBus_ConcurrentSafety(t *testing.T) {
 	))
 
 	var wg sync.WaitGroup
-	for i := 0; i < 100; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 100 {
+		wg.Go(func() {
 			_ = bus.Publish(context.Background(), "sale.created", nil)
-		}()
+		})
 	}
 	wg.Wait()
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		select {
 		case <-done:
 		case <-time.After(time.Second):

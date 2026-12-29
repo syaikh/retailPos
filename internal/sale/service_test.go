@@ -81,7 +81,7 @@ func TestSaleService_CreateSalePublishesEventOnce(t *testing.T) {
 	var (
 		count   atomic.Int32
 		mu      sync.Mutex
-		payload interface{}
+		payload any
 	)
 	bus.Subscribe(eventbus.NewListenerFunc(
 		[]eventbus.EventType{events.TopicSaleCreated},
@@ -788,20 +788,20 @@ func TestSaleService_ValidatePayments(t *testing.T) {
 
 	makeSale := func(inv string, total int) (*Sale, []Item) {
 		return &Sale{
-				InvoiceNumber: inv,
-				CashierID:     cashierID,
-				Subtotal:      total,
-				TotalAmount:   total,
-				PaymentMethod: "",
-				Status:        "completed",
-			}, []Item{{
-				ProductID: prodID,
-				Quantity:  1,
-				UnitPrice: total,
-				Subtotal:  total,
-				DPPAmount: total,
-				TaxAmount: 0,
-			}}
+			InvoiceNumber: inv,
+			CashierID:     cashierID,
+			Subtotal:      total,
+			TotalAmount:   total,
+			PaymentMethod: "",
+			Status:        "completed",
+		}, []Item{{
+			ProductID: prodID,
+			Quantity:  1,
+			UnitPrice: total,
+			Subtotal:  total,
+			DPPAmount: total,
+			TaxAmount: 0,
+		}}
 	}
 
 	t.Run("success single cash payment", func(t *testing.T) {
@@ -1050,13 +1050,13 @@ func (m *mockPriceResolver) ResolveSnapshotsBatch(ctx context.Context, items []R
 type mockGroupNotFoundResolver struct{}
 
 func (m *mockGroupNotFoundResolver) ResolveSnapshotsBatch(ctx context.Context, items []ResolveItem) ([]PriceSnapshot, error) {
-	return nil, fmt.Errorf("%w: customer group %d", testCustomerGroupNotFoundError{}, 999)
+	return nil, fmt.Errorf("%w: customer group %d", &testCustomerGroupNotFoundError{}, 999)
 }
 
 type testCustomerGroupNotFoundError struct{}
 
-func (testCustomerGroupNotFoundError) Error() string          { return "customer group not found" }
-func (testCustomerGroupNotFoundError) CustomerGroupNotFound() {}
+func (*testCustomerGroupNotFoundError) Error() string          { return "customer group not found" }
+func (*testCustomerGroupNotFoundError) CustomerGroupNotFound() {}
 
 func TestResolveCheckoutPrices_UnknownCustomerGroup(t *testing.T) {
 	repo := newTestRepo(t)

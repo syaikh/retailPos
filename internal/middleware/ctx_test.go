@@ -7,8 +7,6 @@ import (
 	"retail-pos-system/internal/shared"
 )
 
-func intPtr(v int) *int { return &v }
-
 func TestUserIDFromContext_Present(t *testing.T) {
 	ctx := context.WithValue(context.Background(), CtxKeyUserID, 42)
 	got := UserIDFromContext(ctx)
@@ -99,7 +97,7 @@ func TestIPAddressFromContext_Missing(t *testing.T) {
 }
 
 func TestStoreIDFromContext_Present(t *testing.T) {
-	sid := intPtr(5)
+	sid := new(5)
 	ctx := context.WithValue(context.Background(), CtxKeyStoreID, sid)
 	got := StoreIDFromContext(ctx)
 	if got == nil || *got != 5 {
@@ -173,7 +171,7 @@ func TestUserAgentFromContext_WrongType(t *testing.T) {
 }
 
 func TestReportsToIDFromContext_Present(t *testing.T) {
-	sid := intPtr(7)
+	sid := new(7)
 	ctx := context.WithValue(context.Background(), CtxKeyReportsToID, sid)
 	got := ReportsToIDFromContext(ctx)
 	if got == nil || *got != 7 {

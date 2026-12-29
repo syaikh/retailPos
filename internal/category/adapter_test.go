@@ -32,13 +32,13 @@ func TestCategoryAdapter_ValidateBusiness(t *testing.T) {
 func TestCategoryAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":        1,
 				"Name":        "Electronics",
 				"Slug":        "electronics",
@@ -55,7 +55,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name only, defaults for optional",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     2,
 				"Name":     "Beverages",
 				"IsActive": "false",
@@ -68,7 +68,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name is required",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 3,
 				"Name": "",
 				"Slug": "empty",
@@ -77,7 +77,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name missing key",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 4,
 				"Slug": "no-name",
 			},
@@ -85,7 +85,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive defaults to true",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 5,
 				"Name": "Actives",
 			},
@@ -97,7 +97,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive truthy variations",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     6,
 				"Name":     "Truthy",
 				"IsActive": "1",
@@ -110,7 +110,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive yes",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     7,
 				"Name":     "YesActive",
 				"IsActive": "yes",
@@ -123,7 +123,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive TRUE uppercase",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     8,
 				"Name":     "UpperActive",
 				"IsActive": "TRUE",
@@ -136,7 +136,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive random string defaults to false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     9,
 				"Name":     "Random",
 				"IsActive": "bogus",
@@ -149,7 +149,7 @@ func TestCategoryAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"Name": "NoRow",
 			},
 			want: ImportRow{
@@ -196,7 +196,7 @@ func TestCategoryAdapter_ReposAdapter_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	inserted, err := ra.Insert(context.Background(), []interface{}{
+	inserted, err := ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "New Cat", Description: "new", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -216,7 +216,7 @@ func TestCategoryAdapter_ReposAdapter_Insert_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Insert(context.Background(), []interface{}{
+	_, err = ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Name: "", IsActive: true},
 	})
@@ -236,7 +236,7 @@ func TestCategoryAdapter_ReposAdapter_Update(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	updated, err := ra.Update(context.Background(), []interface{}{
+	updated, err := ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Existing Cat", Description: "upd", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -256,7 +256,7 @@ func TestCategoryAdapter_ReposAdapter_Update_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Update(context.Background(), []interface{}{
+	_, err = ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Name: "", IsActive: true},
 	})

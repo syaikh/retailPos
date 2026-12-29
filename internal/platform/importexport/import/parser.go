@@ -12,14 +12,14 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
-func ParseFile(filename string, r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, error) {
+func ParseFile(filename string, r io.Reader, s schema.ModuleSchema) ([]map[string]any, error) {
 	if strings.HasSuffix(strings.ToLower(filename), ".xlsx") {
 		return parseXLSX(r, s)
 	}
 	return parseCSV(r, s)
 }
 
-func parseCSV(r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, error) {
+func parseCSV(r io.Reader, s schema.ModuleSchema) ([]map[string]any, error) {
 	data, err := io.ReadAll(r)
 	if err != nil {
 		return nil, fmt.Errorf("read csv: %w", err)
@@ -44,9 +44,9 @@ func parseCSV(r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, err
 
 	headerMap := buildHeaderMap(headers, s)
 
-	rows := make([]map[string]interface{}, 0, len(all)-1)
+	rows := make([]map[string]any, 0, len(all)-1)
 	for i, row := range all[1:] {
-		rowMap := make(map[string]interface{}, len(headers))
+		rowMap := make(map[string]any, len(headers))
 		for j, val := range row {
 			colName := headers[j]
 			if mapped, ok := headerMap[colName]; ok {
@@ -61,7 +61,7 @@ func parseCSV(r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, err
 	return rows, nil
 }
 
-func parseXLSX(r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, error) {
+func parseXLSX(r io.Reader, s schema.ModuleSchema) ([]map[string]any, error) {
 	wb, err := excelize.OpenReader(r)
 	if err != nil {
 		return nil, fmt.Errorf("open xlsx: %w", err)
@@ -71,7 +71,7 @@ func parseXLSX(r io.Reader, s schema.ModuleSchema) ([]map[string]interface{}, er
 	return ParseXLSXWorkbook(wb, s)
 }
 
-func ParseXLSXWorkbook(wb *excelize.File, s schema.ModuleSchema) ([]map[string]interface{}, error) {
+func ParseXLSXWorkbook(wb *excelize.File, s schema.ModuleSchema) ([]map[string]any, error) {
 	sheet := wb.GetSheetName(0)
 	all, err := wb.GetRows(sheet, excelize.Options{RawCellValue: true})
 	if err != nil {
@@ -88,7 +88,7 @@ func ParseXLSXWorkbook(wb *excelize.File, s schema.ModuleSchema) ([]map[string]i
 
 	headerMap := buildHeaderMap(headers, s)
 
-	rows := make([]map[string]interface{}, 0, len(all)-1)
+	rows := make([]map[string]any, 0, len(all)-1)
 	for i, row := range all[1:] {
 		hasData := false
 		for _, val := range row {
@@ -101,7 +101,7 @@ func ParseXLSXWorkbook(wb *excelize.File, s schema.ModuleSchema) ([]map[string]i
 			continue
 		}
 
-		rowMap := make(map[string]interface{}, len(headers))
+		rowMap := make(map[string]any, len(headers))
 		for j, val := range row {
 			if j >= len(headers) {
 				continue

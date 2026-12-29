@@ -413,7 +413,7 @@ func (r *Repository) GetActiveShiftByUserID(ctx context.Context, userID int) (*S
 
 func (r *Repository) ListShifts(ctx context.Context, scope ownership.Scope, status string, needsReview *bool, discrepancyFilter string, limit, offset int, sortBy, sortDir string) ([]Shift, int, error) {
 	where := "1=1"
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 
 	if scopeStore := scope.ResolveStore(); scopeStore != nil {
@@ -454,7 +454,7 @@ func (r *Repository) ListShifts(ctx context.Context, scope ownership.Scope, stat
 	}
 
 	var total int
-	countArgs := make([]interface{}, len(args))
+	countArgs := make([]any, len(args))
 	copy(countArgs, args)
 	err := r.db.QueryRow(ctx, fmt.Sprintf(`
 		SELECT COUNT(*) FROM shifts s WHERE %s
@@ -578,7 +578,7 @@ func (r *Repository) GetShiftByID(ctx context.Context, scope ownership.Scope, sh
 		       s.opened_at, s.closed_at, s.created_at, s.updated_at
 		FROM shifts s
 		WHERE s.id = $1`
-	args := []interface{}{shiftID}
+	args := []any{shiftID}
 	argIdx := 2
 	// shift.review grants all-access across users but not across stores, so a
 	// supervisor could otherwise open any store's shift by id. The store-less
@@ -657,7 +657,7 @@ func (r *Repository) ReviewShift(ctx context.Context, scope ownership.Scope, shi
 		    reviewed_at = NOW(),
 		    updated_at = NOW()
 		WHERE id = $2 AND needs_review = true AND status = 'closed'`
-	args := []interface{}{reviewerID, shiftID}
+	args := []any{reviewerID, shiftID}
 	if scopeStore := scope.ResolveStore(); scopeStore != nil {
 		query += " AND (store_id IS NULL OR store_id = $3)"
 		args = append(args, *scopeStore)

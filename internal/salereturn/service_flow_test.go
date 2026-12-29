@@ -491,7 +491,7 @@ func TestRejectReturn_Guards(t *testing.T) {
 
 	t.Run("another store's return is not found", func(t *testing.T) {
 		pending := seedPendingReturn(t, f, time.Now().Add(5*time.Minute))
-		_, err := s.RejectReturn(ctx, flowActor(f), ptrInt(2), pending.ID, "x")
+		_, err := s.RejectReturn(ctx, flowActor(f), new(2), pending.ID, "x")
 		assert.ErrorIs(t, err, ErrReturnNotFound, "the store check runs before any decision")
 
 		loaded, lerr := repo.GetReturn(ctx, nil, pending.ID)

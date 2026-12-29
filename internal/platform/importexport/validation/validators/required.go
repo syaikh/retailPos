@@ -13,7 +13,7 @@ func (v *RequiredValidator) Name() string {
 	return "required"
 }
 
-func (v *RequiredValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (v *RequiredValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]any, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	var errs []importexportshared.ValidationError
 
 	for i, row := range rows {

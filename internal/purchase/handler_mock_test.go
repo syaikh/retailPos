@@ -126,7 +126,7 @@ func setupHandlerMock(t *testing.T, svc Service) *gin.Engine {
 		c.Set("userID", 1)
 		c.Set("username", "testuser")
 		c.Set("role", "manager")
-		c.Set("storeID", intPtr(1))
+		c.Set("storeID", new(1))
 		c.Next()
 	}
 	perm := func(code permissions.Code) gin.HandlerFunc {
@@ -147,10 +147,10 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 		svc := &mockPurchaseService{}
 		require.NotNil(t, svc)
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]any{
 			"supplier_id":  1,
 			"warehouse_id": 2,
-			"items":        []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100, "notes": "rush"}},
+			"items":        []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100, "notes": "rush"}},
 		})
 		assert.Equal(t, http.StatusCreated, w.Code)
 	})
@@ -255,9 +255,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]any{
 			"purchase_order_id": 1,
-			"items":             []map[string]interface{}{{"purchase_order_item_id": 1, "qty_good": 1}},
+			"items":             []map[string]any{{"purchase_order_item_id": 1, "qty_good": 1}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -269,9 +269,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]any{
 			"purchase_order_id": 1,
-			"items":             []map[string]interface{}{{"purchase_order_item_id": 1, "qty_good": 1}},
+			"items":             []map[string]any{{"purchase_order_item_id": 1, "qty_good": 1}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -283,9 +283,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/goods-receipts", map[string]any{
 			"purchase_order_id": 1,
-			"items":             []map[string]interface{}{{"purchase_order_item_id": 1, "qty_good": 1}},
+			"items":             []map[string]any{{"purchase_order_item_id": 1, "qty_good": 1}},
 		})
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 	})
@@ -297,9 +297,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -311,9 +311,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -325,9 +325,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]interface{}{
+		w := postJSON(t, r, "POST", "/api/purchase-orders", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 	})
@@ -339,9 +339,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]interface{}{
+		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 0, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 0, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -353,9 +353,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]interface{}{
+		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 	})
@@ -367,9 +367,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "PUT", "/api/purchase-orders/999999", map[string]interface{}{
+		w := postJSON(t, r, "PUT", "/api/purchase-orders/999999", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusNotFound, w.Code)
 	})
@@ -381,9 +381,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]interface{}{
+		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusConflict, w.Code)
 	})
@@ -395,9 +395,9 @@ func TestHandlerMock_ErrorBranches(t *testing.T) {
 			},
 		}
 		r := setupHandlerMock(t, svc)
-		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]interface{}{
+		w := postJSON(t, r, "PUT", "/api/purchase-orders/1", map[string]any{
 			"supplier_id": 1,
-			"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+			"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 		})
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 	})

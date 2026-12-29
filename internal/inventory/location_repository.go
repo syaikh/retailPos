@@ -28,7 +28,7 @@ func (r *Repository) ListLocationStock(ctx context.Context, productID, locationI
 		SELECT ps.product_id, ps.location_id, ps.quantity
 		FROM product_stock ps
 		WHERE ps.location_id IS NOT NULL`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		args = append(args, *storeID)
 		query += fmt.Sprintf(" AND ps.store_id = $%d", len(args))

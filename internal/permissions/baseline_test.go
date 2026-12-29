@@ -64,7 +64,7 @@ func baselineRoleGrants(t *testing.T, sql string) map[string][]string {
 	for _, m := range roleGrantRe.FindAllStringSubmatch(sql, -1) {
 		role, declared := m[1], m[2]
 		var codes []string
-		for _, part := range strings.Split(m[3], ",") {
+		for part := range strings.SplitSeq(m[3], ",") {
 			if p := strings.Trim(strings.TrimSpace(part), "'"); p != "" {
 				codes = append(codes, p)
 			}

@@ -255,7 +255,7 @@ func TestHandler_CacheConcurrency(t *testing.T) {
 	h := newTestHandler(t)
 	done := make(chan bool, 10)
 
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		go func() {
 			h.mu.Lock()
 			h.cache = &cacheEntry{data: BrandingSettings{StoreName: "c"}, expiresAt: futureTime()}
@@ -263,7 +263,7 @@ func TestHandler_CacheConcurrency(t *testing.T) {
 			done <- true
 		}()
 	}
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		<-done
 	}
 }

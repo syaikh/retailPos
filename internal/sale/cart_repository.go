@@ -221,7 +221,7 @@ func (r *Repository) ListHeldCarts(ctx context.Context, cashierID int) ([]CartSe
 	return carts, nil
 }
 
-func (r *Repository) scanCartSession(ctx context.Context, query string, args ...interface{}) (*CartSession, error) {
+func (r *Repository) scanCartSession(ctx context.Context, query string, args ...any) (*CartSession, error) {
 	var c CartSession
 	var createdAt, updatedAt time.Time
 	var expiredAt sql.NullTime

@@ -177,7 +177,7 @@ func TestStorePreview_ExceedsLimit(t *testing.T) {
 	progEng := progress.NewEngine(progress.NewInMemoryStore())
 	e := NewEngine(reg, v, adapterReg, progEng, nil)
 
-	for i := 0; i < maxConcurrentPreviews; i++ {
+	for i := range maxConcurrentPreviews {
 		if err := e.StorePreview(fmt.Sprintf("cap-token-%d", i), &PreviewState{
 			Module:  "test",
 			Created: time.Now(),
@@ -206,7 +206,7 @@ func TestStorePreview_ExpiredStatesFreed(t *testing.T) {
 
 	// Fill the map with expired states; the TTL sweep must free the slots so
 	// new previews are accepted again (the cap alone must not wedge the store).
-	for i := 0; i < maxConcurrentPreviews; i++ {
+	for i := range maxConcurrentPreviews {
 		if err := e.StorePreview(fmt.Sprintf("stale-%d", i), &PreviewState{
 			Module:  "test",
 			Created: time.Now().Add(-31 * time.Minute),
@@ -312,7 +312,7 @@ func TestEngine_StartImport_NoAdapter(t *testing.T) {
 	if err := e.StorePreview("token-no-adapter", &PreviewState{
 		Module:  "test",
 		Schema:  testSchema,
-		Rows:    []map[string]interface{}{},
+		Rows:    []map[string]any{},
 		Result:  &importexport.PreviewResult{TotalRows: 0},
 		Created: time.Now(),
 	}); err != nil {

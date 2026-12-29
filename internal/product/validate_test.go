@@ -50,7 +50,7 @@ func TestValidateProduct(t *testing.T) {
 func TestFloatToInt(t *testing.T) {
 	tests := []struct {
 		name  string
-		input interface{}
+		input any
 		want  int
 	}{
 		{"float64", 3.7, 4},

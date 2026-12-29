@@ -147,7 +147,7 @@ func TestHandler_ListAuditLogs(t *testing.T) {
 		_, err = dbPool.Exec(ctx, `INSERT INTO users (id, username, email, password_hash, role_id) VALUES (999, 'audit_user', 'audit_user@test.com', 'hash', 1) ON CONFLICT (id) DO NOTHING`)
 		require.NoError(t, err)
 		require.NoError(t, repo.CreateAuditLog(ctx, &Log{
-			UserID:     intPtr(999),
+			UserID:     new(999),
 			Role:       "manager",
 			Action:     "handler_user_filter",
 			EntityType: "user",

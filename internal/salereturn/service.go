@@ -805,7 +805,7 @@ func (s *Service) auditTx(ctx context.Context, tx pgx.Tx, actor Actor, action st
 		EntityType:  "sale_return",
 		EntityID:    &ret.ID,
 		Description: description,
-		NewValues: shared.ToJSONMap(map[string]interface{}{
+		NewValues: shared.ToJSONMap(map[string]any{
 			"return_number":       ret.ReturnNumber,
 			"original_sale_id":    ret.OriginalSaleID,
 			"total_refund_amount": ret.TotalRefundAmount,

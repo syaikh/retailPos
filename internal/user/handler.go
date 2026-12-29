@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -368,7 +369,7 @@ func (h *Handler) CreateUser(c *gin.Context) {
 			Action:      "create",
 			EntityType:  "user",
 			EntityID:    &user.ID,
-			NewValues:   shared.ToJSONMap(map[string]interface{}{"username": user.Username, "email": user.Email, "role_id": user.RoleID, "reports_to": user.ReportsToID, "is_active": user.IsActive}),
+			NewValues:   shared.ToJSONMap(map[string]any{"username": user.Username, "email": user.Email, "role_id": user.RoleID, "reports_to": user.ReportsToID, "is_active": user.IsActive}),
 			IPAddress:   shared.GetIPAddress(c),
 			UserAgent:   shared.GetUserAgent(c),
 			Description: fmt.Sprintf("Created user %s", user.Username),
@@ -461,9 +462,9 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 	oldRoleID := existing.RoleID
 	oldIsActive := existing.IsActive
 
-	var oldValues map[string]interface{}
+	var oldValues map[string]any
 	if h.auditSvc != nil {
-		oldValues = shared.ToJSONMap(map[string]interface{}{
+		oldValues = shared.ToJSONMap(map[string]any{
 			"username":   existing.Username,
 			"email":      existing.Email,
 			"role_id":    existing.RoleID,
@@ -550,8 +551,8 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 					Action:      "user_activated",
 					EntityType:  "user",
 					EntityID:    &existing.ID,
-					OldValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "is_active": oldIsActive}),
-					NewValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "is_active": existing.IsActive}),
+					OldValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "is_active": oldIsActive}),
+					NewValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "is_active": existing.IsActive}),
 					IPAddress:   ip,
 					UserAgent:   ua,
 					Description: fmt.Sprintf("Activated user %s (#%d)", existing.Username, existing.ID),
@@ -568,8 +569,8 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 					Action:      "user_deactivated",
 					EntityType:  "user",
 					EntityID:    &existing.ID,
-					OldValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "is_active": oldIsActive}),
-					NewValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "is_active": existing.IsActive}),
+					OldValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "is_active": oldIsActive}),
+					NewValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "is_active": existing.IsActive}),
 					IPAddress:   ip,
 					UserAgent:   ua,
 					Description: fmt.Sprintf("Deactivated user %s (#%d)", existing.Username, existing.ID),
@@ -586,8 +587,8 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 					Action:      "user_role_changed",
 					EntityType:  "user",
 					EntityID:    &existing.ID,
-					OldValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "role_id": oldRoleID}),
-					NewValues:   shared.ToJSONMap(map[string]interface{}{"id": existing.ID, "role_id": existing.RoleID}),
+					OldValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "role_id": oldRoleID}),
+					NewValues:   shared.ToJSONMap(map[string]any{"id": existing.ID, "role_id": existing.RoleID}),
 					IPAddress:   ip,
 					UserAgent:   ua,
 					Description: fmt.Sprintf("Changed role of user %s (#%d) from %d to %d", existing.Username, existing.ID, oldRoleID, existing.RoleID),
@@ -605,7 +606,7 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 					EntityType:  "user",
 					EntityID:    &existing.ID,
 					OldValues:   oldValues,
-					NewValues:   shared.ToJSONMap(map[string]interface{}{"username": existing.Username, "email": existing.Email, "role_id": existing.RoleID, "reports_to": existing.ReportsToID, "is_active": existing.IsActive}),
+					NewValues:   shared.ToJSONMap(map[string]any{"username": existing.Username, "email": existing.Email, "role_id": existing.RoleID, "reports_to": existing.ReportsToID, "is_active": existing.IsActive}),
 					IPAddress:   ip,
 					UserAgent:   ua,
 					Description: fmt.Sprintf("Updated user %s", existing.Username),
@@ -799,7 +800,7 @@ func (h *Handler) CreateRole(c *gin.Context) {
 			Action:      "create",
 			EntityType:  "role",
 			EntityID:    &role.ID,
-			NewValues:   shared.ToJSONMap(map[string]interface{}{"name": role.Name, "description": role.Description}),
+			NewValues:   shared.ToJSONMap(map[string]any{"name": role.Name, "description": role.Description}),
 			IPAddress:   shared.GetIPAddress(c),
 			UserAgent:   shared.GetUserAgent(c),
 			Description: fmt.Sprintf("Created role %s", role.Name),
@@ -825,7 +826,7 @@ func (h *Handler) UpdateRole(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "role not found"})
 		return
 	}
-	oldValues := shared.ToJSONMap(map[string]interface{}{"name": existing.Name, "description": existing.Description})
+	oldValues := shared.ToJSONMap(map[string]any{"name": existing.Name, "description": existing.Description})
 	if req.Name != nil {
 		existing.Name = *req.Name
 	}
@@ -847,7 +848,7 @@ func (h *Handler) UpdateRole(c *gin.Context) {
 			EntityType:  "role",
 			EntityID:    &existing.ID,
 			OldValues:   oldValues,
-			NewValues:   shared.ToJSONMap(map[string]interface{}{"name": existing.Name, "description": existing.Description}),
+			NewValues:   shared.ToJSONMap(map[string]any{"name": existing.Name, "description": existing.Description}),
 			IPAddress:   shared.GetIPAddress(c),
 			UserAgent:   shared.GetUserAgent(c),
 			Description: fmt.Sprintf("Updated role %s", existing.Name),
@@ -912,13 +913,7 @@ func (h *Handler) UpdateRolePermissions(c *gin.Context) {
 		}
 		removed := make([]string, 0)
 		for _, code := range oldCodes {
-			found := false
-			for _, nc := range newCodes {
-				if nc == code {
-					found = true
-					break
-				}
-			}
+			found := slices.Contains(newCodes, code)
 			if !found {
 				removed = append(removed, code)
 			}
@@ -938,8 +933,8 @@ func (h *Handler) UpdateRolePermissions(c *gin.Context) {
 			Action:      "update_permissions",
 			EntityType:  "role",
 			EntityID:    &id,
-			OldValues:   shared.ToJSONMap(map[string]interface{}{"permissions": oldCodes}),
-			NewValues:   shared.ToJSONMap(map[string]interface{}{"permissions": newCodes}),
+			OldValues:   shared.ToJSONMap(map[string]any{"permissions": oldCodes}),
+			NewValues:   shared.ToJSONMap(map[string]any{"permissions": newCodes}),
 			IPAddress:   shared.GetIPAddress(c),
 			UserAgent:   shared.GetUserAgent(c),
 			Description: summary,
@@ -1030,8 +1025,7 @@ func isDuplicateKeyError(err error) bool {
 	if err == nil {
 		return false
 	}
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) {
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
 		return pgErr.Code == "23505"
 	}
 	return false

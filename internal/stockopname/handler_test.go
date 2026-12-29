@@ -94,7 +94,7 @@ func getPath(t *testing.T, r *gin.Engine, path string) *httptest.ResponseRecorde
 	return w
 }
 
-func createHandlerSession(ctx context.Context, t *testing.T, r *gin.Engine, scopeType string, scopeID int64) int {
+func createHandlerSession(_ context.Context, t *testing.T, r *gin.Engine, scopeType string, scopeID int64) int {
 	t.Helper()
 	body := fmt.Sprintf(`{"scope_type":%q,"scope_id":%d}`, scopeType, scopeID)
 	w := postJSON(t, r, "/stock-opnames", body)

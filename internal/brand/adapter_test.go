@@ -32,13 +32,13 @@ func TestBrandAdapter_ValidateBusiness(t *testing.T) {
 func TestBrandAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":        1,
 				"Name":        "Samsung",
 				"Description": "Korean electronics brand",
@@ -53,7 +53,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name only with isActive false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     2,
 				"Name":     "DefunctBrand",
 				"IsActive": "false",
@@ -66,7 +66,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 3,
 				"Name": "",
 			},
@@ -74,14 +74,14 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 4,
 			},
 			wantErr: true,
 		},
 		{
 			name: "isActive defaults to true when absent",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":        5,
 				"Name":        "AutoActive",
 				"Description": "Should be active",
@@ -95,7 +95,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive yes",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     6,
 				"Name":     "YesBrand",
 				"IsActive": "YES",
@@ -108,7 +108,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive numeric 1",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     7,
 				"Name":     "NumericBrand",
 				"IsActive": "1",
@@ -121,7 +121,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive unrecognized value defaults false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     8,
 				"Name":     "WeirdBrand",
 				"IsActive": "maybe",
@@ -134,7 +134,7 @@ func TestBrandAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"Name": "NoRowBrand",
 			},
 			want: ImportRow{
@@ -181,7 +181,7 @@ func TestBrandAdapter_ReposAdapter_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	inserted, err := ra.Insert(context.Background(), []interface{}{
+	inserted, err := ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "New Brand", Description: "desc", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -201,7 +201,7 @@ func TestBrandAdapter_ReposAdapter_Insert_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	inserted, err := ra.Insert(context.Background(), []interface{}{
+	inserted, err := ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Name: "", IsActive: true},
 	})
@@ -222,7 +222,7 @@ func TestBrandAdapter_ReposAdapter_Update(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	updated, err := ra.Update(context.Background(), []interface{}{
+	updated, err := ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Existing", Description: "upd", IsActive: true},
 	})
 	require.NoError(t, err)

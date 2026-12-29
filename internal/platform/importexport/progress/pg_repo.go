@@ -39,7 +39,7 @@ func (r *PgRepository) CreateJob(ctx context.Context, module, schemaVersion, fil
 }
 
 func (r *PgRepository) UpdateStatus(ctx context.Context, jobID int64, status Status) error {
-	var completedAt interface{}
+	var completedAt any
 	if status == StatusCompleted || status == StatusFailed || status == StatusCancelled {
 		completedAt = time.Now().In(shared.JakartaLocation())
 	}
@@ -161,7 +161,7 @@ func (r *PgRepository) ListJobs(ctx context.Context, module string, limit int, s
 		       COALESCE(error_report_path, ''), started_at, completed_at
 		FROM import_jobs
 		WHERE module = $1`
-	args := []interface{}{module}
+	args := []any{module}
 	next := 2
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", next)

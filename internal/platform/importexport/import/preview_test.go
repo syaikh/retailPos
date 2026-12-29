@@ -15,7 +15,7 @@ func TestGeneratePreview_AllInsert(t *testing.T) {
 			{Name: "Code", Type: schema.ColString},
 		},
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A1"},
 		{"Code": "A2"},
 	}
@@ -39,7 +39,7 @@ func TestGeneratePreview_WithDuplicates(t *testing.T) {
 		ModuleName:   "test",
 		BusinessKeys: []string{"Code"},
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A1"},
 		{"Code": "A1"},
 	}
@@ -57,7 +57,7 @@ func TestGeneratePreview_WithErrors(t *testing.T) {
 		ModuleName:   "test",
 		BusinessKeys: []string{"Code"},
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A1"},
 		{"Code": ""},
 	}
@@ -77,7 +77,7 @@ func TestGeneratePreview_NoBusinessKeys(t *testing.T) {
 	s := schema.ModuleSchema{
 		ModuleName: "test",
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Name": "A"},
 		{"Name": "B"},
 	}

@@ -242,9 +242,9 @@ func (a StockApplier) ReconcileLocationStocks(ctx context.Context, tx pgx.Tx, re
 // UPDATE and returns a map keyed by product id (absent products are simply not
 // in the map). The query must take the product-id array as $1; extra params
 // (e.g. a location id) follow.
-func lockQuantities(ctx context.Context, tx pgx.Tx, pids []int, query string, args ...interface{}) (map[int]int, error) {
+func lockQuantities(ctx context.Context, tx pgx.Tx, pids []int, query string, args ...any) (map[int]int, error) {
 	q := make(map[int]int, len(pids))
-	rows, err := tx.Query(ctx, query, append([]interface{}{pids}, args...)...)
+	rows, err := tx.Query(ctx, query, append([]any{pids}, args...)...)
 	if err != nil {
 		return nil, err
 	}

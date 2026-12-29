@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -203,7 +204,7 @@ func repoFile(t *testing.T, rel string) string {
 // still a mention worth reviewing by eye.
 func stripComments(content, prefix string) string {
 	var kept []string
-	for _, line := range strings.Split(content, "\n") {
+	for line := range strings.SplitSeq(content, "\n") {
 		if strings.HasPrefix(strings.TrimSpace(line), prefix) {
 			continue
 		}
@@ -335,7 +336,7 @@ func composeServicePorts(content, image string) map[string]bool {
 	ports := map[string]bool{}
 	isTarget := false
 	block := ""
-	for _, line := range strings.Split(content, "\n") {
+	for line := range strings.SplitSeq(content, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
@@ -680,7 +681,7 @@ func imageExposedPorts(t *testing.T, dockerfile string) map[string]bool {
 	t.Helper()
 	ports := map[string]bool{}
 	for _, m := range exposePorts.FindAllStringSubmatch(repoFile(t, dockerfile), -1) {
-		for _, p := range strings.Fields(m[1]) {
+		for p := range strings.FieldsSeq(m[1]) {
 			ports[p] = true
 		}
 	}
@@ -753,13 +754,9 @@ func TestPortsAreExposedByImage(t *testing.T) {
 	// checked against the union of what every image listens on.
 	t.Run("pod", func(t *testing.T) {
 		forwardable := map[string]bool{}
-		for k, v := range externalImagePorts {
-			forwardable[k] = v
-		}
+		maps.Copy(forwardable, externalImagePorts)
 		for _, df := range []string{"deploy/backend/Dockerfile", "deploy/frontend/Dockerfile"} {
-			for k, v := range imageExposedPorts(t, df) {
-				forwardable[k] = v
-			}
+			maps.Copy(forwardable, imageExposedPorts(t, df))
 		}
 		for p := range podPorts {
 			assert.Containsf(t, forwardable, p,
@@ -806,7 +803,7 @@ func TestQuadletUnitReferencesResolve(t *testing.T) {
 			if key == "Pod" {
 				valid = sourceFiles
 			}
-			for _, ref := range strings.Fields(m[2]) {
+			for ref := range strings.FieldsSeq(m[2]) {
 				if strings.HasSuffix(ref, ".target") {
 					continue // a systemd target, nothing to resolve in this directory
 				}

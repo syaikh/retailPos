@@ -27,7 +27,7 @@ type Role struct {
 	Description string    `json:"description"`
 	IsSystem    bool      `json:"is_system"`
 	Permissions []string  `json:"permissions"`
-	CreatedAt   time.Time `json:"created_at,omitempty"`
+	CreatedAt   time.Time `json:"created_at,omitzero"`
 }
 
 type Permission struct {

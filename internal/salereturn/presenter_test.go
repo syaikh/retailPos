@@ -34,7 +34,7 @@ func TestPresentReturn_EffectiveStatus(t *testing.T) {
 			Status:   ReturnStatusPendingApproval,
 			Approval: &Approval{Status: "pending", ExpiresAt: past},
 		})
-		approval, ok := out["approval"].(map[string]interface{})
+		approval, ok := out["approval"].(map[string]any)
 		assert.True(t, ok)
 		assert.Equal(t, "expired", approval["status"])
 	})

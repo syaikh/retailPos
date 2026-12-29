@@ -67,11 +67,9 @@ func main() {
 	worker.SetDrawerRenderer(func() []byte { return pulse })
 
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		worker.Run(ctx)
-	}()
+	})
 
 	mux := http.NewServeMux()
 	h := api.NewHandler(store, pm, cfg)

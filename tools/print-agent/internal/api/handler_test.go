@@ -45,20 +45,20 @@ func TestPrintLifecycle(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
 
-	payload := map[string]interface{}{
-		"data": map[string]interface{}{
+	payload := map[string]any{
+		"data": map[string]any{
 			"invoice_number": "INV-1",
-			"items": []map[string]interface{}{
+			"items": []map[string]any{
 				{"name": "Kopi", "quantity": 2, "unit_price": 5000},
 			},
 			"total_amount": 10000,
 			"subtotal_dpp": 9009,
 			"tax":          991,
-			"payments": []map[string]interface{}{
+			"payments": []map[string]any{
 				{"method": "cash", "amount": 10000},
 			},
 		},
-		"branding": map[string]interface{}{"storeName": "Toko Test"},
+		"branding": map[string]any{"storeName": "Toko Test"},
 	}
 	body, _ := json.Marshal(payload)
 
@@ -69,7 +69,7 @@ func TestPrintLifecycle(t *testing.T) {
 	if resp.StatusCode != http.StatusAccepted {
 		t.Fatalf("expected 202, got %d", resp.StatusCode)
 	}
-	var created map[string]interface{}
+	var created map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil {
 		t.Fatalf("decode response into created: %v", err)
 	}
@@ -81,9 +81,9 @@ func TestPrintLifecycle(t *testing.T) {
 
 	// Wait for the worker to complete the job.
 	var status string
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		resp2, _ := http.Get(srv.URL + "/print/jobs/" + jobID)
-		var js map[string]interface{}
+		var js map[string]any
 		if err := json.NewDecoder(resp2.Body).Decode(&js); err != nil {
 			t.Fatalf("decode response into js: %v", err)
 		}
@@ -111,9 +111,9 @@ func TestPrintIdempotency(t *testing.T) {
 	defer srv.Close()
 
 	payload := func() []byte {
-		b, _ := json.Marshal(map[string]interface{}{
+		b, _ := json.Marshal(map[string]any{
 			"job_id": "print-fixed-id",
-			"data":   map[string]interface{}{"invoice_number": "INV-9", "total_amount": 1000},
+			"data":   map[string]any{"invoice_number": "INV-9", "total_amount": 1000},
 		})
 		return b
 	}
@@ -128,7 +128,7 @@ func TestPrintIdempotency(t *testing.T) {
 	if resp2.StatusCode != http.StatusOK {
 		t.Fatalf("duplicate post expected 200, got %d", resp2.StatusCode)
 	}
-	var dup map[string]interface{}
+	var dup map[string]any
 	if err := json.NewDecoder(resp2.Body).Decode(&dup); err != nil {
 		t.Fatalf("decode response into dup: %v", err)
 	}
@@ -159,9 +159,9 @@ func TestCORSPreflight(t *testing.T) {
 
 // payload builds a minimal valid print request body.
 func payload() []byte {
-	b, _ := json.Marshal(map[string]interface{}{
+	b, _ := json.Marshal(map[string]any{
 		"job_id": "print-test-id",
-		"data":   map[string]interface{}{"invoice_number": "INV-TEST", "total_amount": 1000},
+		"data":   map[string]any{"invoice_number": "INV-TEST", "total_amount": 1000},
 	})
 	return b
 }
@@ -213,24 +213,24 @@ func TestReturnPrintLifecycle(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"type": "return",
-		"return_data": map[string]interface{}{
+		"return_data": map[string]any{
 			"invoice_number":          "RETUR-1",
 			"created_at":              "2026-08-26 11:00",
 			"return_type":             "refund",
 			"original_invoice_number": "INV-1",
 			"refund_amount":           10000,
-			"payments": []map[string]interface{}{
+			"payments": []map[string]any{
 				{"method": "CASH", "amount": 10000},
 			},
 			"reason":    "Barang rusak",
 			"condition": "Rusak",
-			"items": []map[string]interface{}{
+			"items": []map[string]any{
 				{"name": "Kopi", "quantity": 2, "unit_price": 5000},
 			},
 		},
-		"branding": map[string]interface{}{"storeName": "Toko Test"},
+		"branding": map[string]any{"storeName": "Toko Test"},
 	}
 	body, _ := json.Marshal(payload)
 
@@ -242,7 +242,7 @@ func TestReturnPrintLifecycle(t *testing.T) {
 	if resp.StatusCode != http.StatusAccepted {
 		t.Fatalf("expected 202, got %d", resp.StatusCode)
 	}
-	var created map[string]interface{}
+	var created map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil {
 		t.Fatalf("decode response into created: %v", err)
 	}
@@ -254,9 +254,9 @@ func TestReturnPrintLifecycle(t *testing.T) {
 	// The return payload must reach the return renderer and complete — not be
 	// dropped by the sale path (which would find no invoice and fail).
 	var status string
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		resp2, _ := http.Get(srv.URL + "/print/jobs/" + jobID)
-		var js map[string]interface{}
+		var js map[string]any
 		if err := json.NewDecoder(resp2.Body).Decode(&js); err != nil {
 			t.Fatalf("decode response into js: %v", err)
 		}
@@ -279,10 +279,10 @@ func TestReturnPrintMissingDataRejected(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
 
-	body, _ := json.Marshal(map[string]interface{}{
+	body, _ := json.Marshal(map[string]any{
 		"type":        "return",
-		"return_data": map[string]interface{}{},
-		"data":        map[string]interface{}{"invoice_number": "INV-SHOULD-NOT-PRINT"},
+		"return_data": map[string]any{},
+		"data":        map[string]any{"invoice_number": "INV-SHOULD-NOT-PRINT"},
 	})
 	resp, err := http.Post(srv.URL+"/print", "application/json", bytes.NewReader(body))
 	if err != nil {
@@ -302,7 +302,7 @@ func TestDrawerPrintLifecycle(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
 
-	body, _ := json.Marshal(map[string]interface{}{"type": "drawer"})
+	body, _ := json.Marshal(map[string]any{"type": "drawer"})
 	resp, err := http.Post(srv.URL+"/print", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
@@ -312,7 +312,7 @@ func TestDrawerPrintLifecycle(t *testing.T) {
 		t.Fatalf("expected 202 for a payload-free drawer request, got %d", resp.StatusCode)
 	}
 
-	var created map[string]interface{}
+	var created map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil {
 		t.Fatalf("decode response into created: %v", err)
 	}
@@ -327,9 +327,9 @@ func TestDrawerPrintLifecycle(t *testing.T) {
 	}
 
 	var status string
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		resp2, _ := http.Get(srv.URL + "/print/jobs/" + jobID)
-		var js map[string]interface{}
+		var js map[string]any
 		if err := json.NewDecoder(resp2.Body).Decode(&js); err != nil {
 			t.Fatalf("decode response into js: %v", err)
 		}
@@ -353,7 +353,7 @@ func TestDrawerPrintIdempotency(t *testing.T) {
 	defer srv.Close()
 
 	payload := func() []byte {
-		b, _ := json.Marshal(map[string]interface{}{
+		b, _ := json.Marshal(map[string]any{
 			"job_id": "drawer-fixed-id",
 			"type":   "drawer",
 		})
@@ -397,7 +397,7 @@ func TestPrintUnknownTypeWithoutReceiptRejected(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
 
-	body, _ := json.Marshal(map[string]interface{}{"type": "drawer-v2"})
+	body, _ := json.Marshal(map[string]any{"type": "drawer-v2"})
 	resp, err := http.Post(srv.URL+"/print", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)

@@ -111,7 +111,7 @@ func (b *Bus) Subscribe(listener Listener) {
 	}
 }
 
-func (b *Bus) Publish(ctx context.Context, topic string, payload interface{}) error {
+func (b *Bus) Publish(ctx context.Context, topic string, payload any) error {
 	evt := Event{
 		Type:      EventType(topic),
 		Payload:   payload,
@@ -145,7 +145,7 @@ func (b *Bus) Publish(ctx context.Context, topic string, payload interface{}) er
 // and ErrBusClosed when the bus has shut down (the event is NOT delivered and
 // NOT dead-lettered — the server is going down, so the caller must not treat
 // it as a success).
-func (b *Bus) PublishCritical(ctx context.Context, topic string, payload interface{}) error {
+func (b *Bus) PublishCritical(ctx context.Context, topic string, payload any) error {
 	evt := Event{
 		Type:      EventType(topic),
 		Payload:   payload,
@@ -257,9 +257,7 @@ func (b *Bus) dispatch(event Event) {
 	for _, listener := range listeners {
 		l := listener
 		e := event
-		b.dispatchWg.Add(1)
-		go func() {
-			defer b.dispatchWg.Done()
+		b.dispatchWg.Go(func() {
 			start := time.Now()
 			b.metrics.consumed.Add(1)
 
@@ -305,7 +303,7 @@ func (b *Bus) dispatch(event Event) {
 				b.metrics.failed.Add(1)
 				b.deadLetter(e, lastErr)
 			}
-		}()
+		})
 	}
 }
 

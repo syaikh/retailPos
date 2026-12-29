@@ -7,7 +7,7 @@ import (
 
 type QueryBuilder struct {
 	WhereClauses []string
-	Args         []interface{}
+	Args         []any
 	ArgIdx       int
 }
 
@@ -18,9 +18,9 @@ func NewQueryBuilder() *QueryBuilder {
 	}
 }
 
-func (qb *QueryBuilder) AddClause(clause string, args ...interface{}) {
+func (qb *QueryBuilder) AddClause(clause string, args ...any) {
 	if len(args) > 0 {
-		sprintfArgs := make([]interface{}, len(args))
+		sprintfArgs := make([]any, len(args))
 		for i := range args {
 			sprintfArgs[i] = qb.ArgIdx + i
 		}

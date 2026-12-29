@@ -22,9 +22,9 @@ import (
 // A nil storeID (superadmin) adds no predicate, matching every other store filter
 // in this file. Returns the clause and the arguments it consumes, in positional
 // order, so the caller advances its placeholder counter by their count.
-func supplierLinkFilter(supplierID int, storeID *int, argIdx int) (string, []interface{}) {
+func supplierLinkFilter(supplierID int, storeID *int, argIdx int) (string, []any) {
 	clause := fmt.Sprintf("EXISTS (SELECT 1 FROM product_suppliers ps WHERE ps.product_id = v.id AND ps.supplier_id = $%d", argIdx)
-	args := []interface{}{supplierID}
+	args := []any{supplierID}
 	if storeID != nil {
 		argIdx++
 		clause += " AND " + visibleSQL("ps.store_id", argIdx)
@@ -54,7 +54,7 @@ func (r *Repository) GetAllProducts(ctx context.Context, limit, offset int, sear
 		FROM v_products_full v
 		WHERE 1=1`
 	}
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 	if search != "" {
 		query += fmt.Sprintf(" AND (v.search_vector @@ plainto_tsquery('english', $%[1]d) OR v.sku ILIKE '%%' || $%[1]d || '%%' OR COALESCE(v.barcode, '') ILIKE '%%' || $%[1]d || '%%')", argIdx)
@@ -112,7 +112,7 @@ func (r *Repository) GetAllProducts(ctx context.Context, limit, offset int, sear
 
 	query2 := fmt.Sprintf(`%s
 		WHERE 1=1`, productSelectCols)
-	args2 := []interface{}{}
+	args2 := []any{}
 	argIdx2 := 1
 	if search != "" {
 		query2 += fmt.Sprintf(" AND (v.search_vector @@ plainto_tsquery('english', $%[1]d) OR v.sku ILIKE '%%' || $%[1]d || '%%' OR COALESCE(v.barcode, '') ILIKE '%%' || $%[1]d || '%%')", argIdx2)
@@ -267,7 +267,7 @@ func (r *Repository) GetAllProductsForExport(ctx context.Context, storeID *int) 
 	query := productSelectCols + `
 		ORDER BY v.name
 	`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query = productSelectCols + `
 			WHERE (v.store_id IS NULL OR v.store_id = $1)

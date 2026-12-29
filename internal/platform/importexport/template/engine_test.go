@@ -2,6 +2,7 @@ package template
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	"retail-pos-system/internal/platform/importexport/schema"
@@ -99,13 +100,7 @@ func TestEngine_GenerateStatusDropdown(t *testing.T) {
 	}
 	defer func() { _ = wb.Close() }()
 
-	hasRefStatus := false
-	for _, sheet := range wb.GetSheetList() {
-		if sheet == "Ref_Status" {
-			hasRefStatus = true
-			break
-		}
-	}
+	hasRefStatus := slices.Contains(wb.GetSheetList(), "Ref_Status")
 	if !hasRefStatus {
 		t.Fatal("expected Ref_Status sheet for AllowedValues dropdown")
 	}

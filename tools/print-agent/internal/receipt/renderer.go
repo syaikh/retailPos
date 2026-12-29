@@ -2,6 +2,7 @@ package receipt
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -101,7 +102,7 @@ func Render(r Receipt, b Branding) ([]byte, error) {
 	if footer == "" {
 		footer = "Terima kasih atas kunjungan Anda!"
 	}
-	for _, line := range strings.Split(footer, "\n") {
+	for line := range strings.SplitSeq(footer, "\n") {
 		e.Write(escpos.Text(line))
 	}
 	e.Write(escpos.Text(""))
@@ -219,7 +220,7 @@ func RenderReturn(r ReturnReceipt, b Branding) ([]byte, error) {
 	if footer == "" {
 		footer = "Terima kasih atas kunjungan Anda!"
 	}
-	for _, line := range strings.Split(footer, "\n") {
+	for line := range strings.SplitSeq(footer, "\n") {
 		e.Write(escpos.Text(line))
 	}
 	e.Write(escpos.Text(""))
@@ -249,11 +250,11 @@ func groupDigits(n int) string {
 	digits := []rune(strconv.Itoa(n))
 	var out []rune
 	count := 0
-	for i := len(digits) - 1; i >= 0; i-- {
+	for _, digit := range slices.Backward(digits) {
 		if count > 0 && count%3 == 0 {
 			out = append(out, '.')
 		}
-		out = append(out, digits[i])
+		out = append(out, digit)
 		count++
 	}
 	for i, j := 0, len(out)-1; i < j; i, j = i+1, j-1 {

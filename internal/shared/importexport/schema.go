@@ -19,21 +19,21 @@ const (
 )
 
 type ColumnSchema struct {
-	Name          string      `json:"name"`
-	Type          ColumnType  `json:"type"`
-	Label         string      `json:"label"`
-	Required      bool        `json:"required"`
-	MaxLength     *int        `json:"max_length,omitempty"`
-	MinValue      *float64    `json:"min_value,omitempty"`
-	MaxValue      *float64    `json:"max_value,omitempty"`
-	AllowedValues []string    `json:"allowed_values,omitempty"`
-	Reference     string      `json:"reference,omitempty"`
-	Default       interface{} `json:"default,omitempty"`
-	Description   string      `json:"description,omitempty"`
-	Editable      bool        `json:"editable"`
-	Exportable    bool        `json:"exportable"`
-	Template      bool        `json:"template"`
-	ImportGroup   string      `json:"import_group,omitempty"`
+	Name          string     `json:"name"`
+	Type          ColumnType `json:"type"`
+	Label         string     `json:"label"`
+	Required      bool       `json:"required"`
+	MaxLength     *int       `json:"max_length,omitempty"`
+	MinValue      *float64   `json:"min_value,omitempty"`
+	MaxValue      *float64   `json:"max_value,omitempty"`
+	AllowedValues []string   `json:"allowed_values,omitempty"`
+	Reference     string     `json:"reference,omitempty"`
+	Default       any        `json:"default,omitempty"`
+	Description   string     `json:"description,omitempty"`
+	Editable      bool       `json:"editable"`
+	Exportable    bool       `json:"exportable"`
+	Template      bool       `json:"template"`
+	ImportGroup   string     `json:"import_group,omitempty"`
 }
 
 type ReferenceDef struct {
@@ -67,10 +67,12 @@ type ModuleSchema struct {
 	Features      ModuleFeatures `json:"features"`
 }
 
+//go:fix inline
 func IntPtr(v int) *int {
-	return &v
+	return new(v)
 }
 
+//go:fix inline
 func Float64Ptr(v float64) *float64 {
-	return &v
+	return new(v)
 }

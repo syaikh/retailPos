@@ -257,7 +257,7 @@ func TestBulkInsertUpdate_LargeBatch(t *testing.T) {
 	// boundaries (5 full chunks of 1000 + a partial chunk).
 	const total = 5050
 	insertPayloads := make([]ImportPayload, 0, total)
-	for i := 0; i < total; i++ {
+	for i := range total {
 		sku := fmt.Sprintf("BULK-LG-IO-%05d", i)
 		insertPayloads = append(insertPayloads, ImportPayload{
 			SKU: sku, Name: "Before", Price: 1000, Cost: 500, Stock: 3, Status: "active",

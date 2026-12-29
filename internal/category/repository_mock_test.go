@@ -3,6 +3,7 @@ package category
 import (
 	"context"
 	"fmt"
+	"maps"
 	"testing"
 	"time"
 
@@ -25,9 +26,7 @@ func (s stubProductQueryProvider) CountActiveByCategoryIDs(ctx context.Context, 
 		return nil, s.err
 	}
 	out := make(map[int]int, len(ids))
-	for id, n := range s.counts {
-		out[id] = n
-	}
+	maps.Copy(out, s.counts)
 	return out, nil
 }
 

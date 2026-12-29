@@ -274,7 +274,7 @@ func TestProductRepository_GetAllProductsPagination(t *testing.T) {
 	repo := testRepo()
 	ctx := context.Background()
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		p := &Product{
 			SKU:    uniqueSKU("TEST-PAGING-" + string(rune('A'+i))),
 			Name:   "Paging Test " + string(rune('A'+i)),

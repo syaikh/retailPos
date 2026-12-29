@@ -20,7 +20,7 @@ func TestResolve_AllAccess(t *testing.T) {
 }
 
 func TestResolve_AllAccessWithFilter(t *testing.T) {
-	scope := Resolve(7, true, intPtr(42))
+	scope := Resolve(7, true, new(42))
 	if scope.UserID == nil || *scope.UserID != 42 {
 		t.Fatalf("all-access caller filter: UserID = %v, want 42", scope.UserID)
 	}
@@ -33,7 +33,7 @@ func TestResolve_AllAccessWithFilter(t *testing.T) {
 }
 
 func TestResolve_RestrictedClampsFilter(t *testing.T) {
-	scope := Resolve(7, false, intPtr(42))
+	scope := Resolve(7, false, new(42))
 	if scope.UserID == nil || *scope.UserID != 7 {
 		t.Fatalf("restricted caller must be clamped to own user, got %v", scope.UserID)
 	}
@@ -73,8 +73,4 @@ func TestCanAccessAll(t *testing.T) {
 	if CanAccessAll(nil, permissions.ShiftReview) {
 		t.Fatalf("nil perms must not grant all-access")
 	}
-}
-
-func intPtr(v int) *int {
-	return &v
 }

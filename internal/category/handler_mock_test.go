@@ -186,9 +186,9 @@ func TestMockHandler_CreateCategory(t *testing.T) {
 		req.Header.Set("Content-Type", "application/json")
 		r.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusCreated, w.Code)
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		data := resp["data"].(map[string]interface{})
+		data := resp["data"].(map[string]any)
 		assert.Equal(t, float64(10), data["id"])
 	})
 

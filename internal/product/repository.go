@@ -174,7 +174,7 @@ func (r *Repository) GetProductPrices(ctx context.Context, ids []int) (map[int]i
 	}
 
 	placeholders := make([]string, len(ids))
-	args := make([]interface{}, len(ids))
+	args := make([]any, len(ids))
 	for i, id := range ids {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = id
@@ -206,7 +206,7 @@ func (r *Repository) GetProductsByIDs(ctx context.Context, ids []int, storeID *i
 	}
 
 	placeholders := make([]string, len(ids))
-	args := make([]interface{}, len(ids))
+	args := make([]any, len(ids))
 	for i, id := range ids {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = id
@@ -248,7 +248,7 @@ func (r *Repository) GetProductByID(ctx context.Context, id int, storeID *int) (
 	query := fmt.Sprintf(`%s
 		WHERE v.id = $1`, productSelectCols)
 
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (v.store_id IS NULL OR v.store_id = $%d)", len(args)+1)
 		args = append(args, *storeID)
@@ -268,7 +268,7 @@ func (r *Repository) GetProductBySKU(ctx context.Context, sku string, storeID *i
 	query := fmt.Sprintf(`%s
 		WHERE v.sku = $1`, productSelectCols)
 
-	args := []interface{}{sku}
+	args := []any{sku}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (v.store_id IS NULL OR v.store_id = $%d)", len(args)+1)
 		args = append(args, *storeID)
@@ -285,13 +285,13 @@ func (r *Repository) GetProductBySKU(ctx context.Context, sku string, storeID *i
 }
 
 func (r *Repository) CreateProduct(ctx context.Context, product *Product) error {
-	var barcode interface{}
+	var barcode any
 	if product.Barcode != nil {
 		barcode = *product.Barcode
 	} else {
 		barcode = nil
 	}
-	var categoryID, storeIDVal interface{}
+	var categoryID, storeIDVal any
 	if product.CategoryID != nil {
 		categoryID = *product.CategoryID
 	} else {
@@ -304,8 +304,8 @@ func (r *Repository) CreateProduct(ctx context.Context, product *Product) error 
 	}
 
 	// Phase 1 extension fields
-	var brandID, taxClassID, unitOfMeasureID interface{}
-	var weightGrams, defaultDiscount, description interface{}
+	var brandID, taxClassID, unitOfMeasureID any
+	var weightGrams, defaultDiscount, description any
 
 	if product.BrandID != nil {
 		brandID = *product.BrandID
@@ -363,13 +363,13 @@ func (r *Repository) CreateProduct(ctx context.Context, product *Product) error 
 }
 
 func (r *Repository) UpdateProduct(ctx context.Context, product *Product, storeID *int) error {
-	var barcode interface{}
+	var barcode any
 	if product.Barcode != nil {
 		barcode = *product.Barcode
 	} else {
 		barcode = nil
 	}
-	var categoryID, storeIDVal interface{}
+	var categoryID, storeIDVal any
 	if product.CategoryID != nil {
 		categoryID = *product.CategoryID
 	} else {
@@ -382,8 +382,8 @@ func (r *Repository) UpdateProduct(ctx context.Context, product *Product, storeI
 	}
 
 	// Phase 1 extension fields
-	var brandID, taxClassID, unitOfMeasureID interface{}
-	var weightGrams, defaultDiscount, description interface{}
+	var brandID, taxClassID, unitOfMeasureID any
+	var weightGrams, defaultDiscount, description any
 
 	if product.BrandID != nil {
 		brandID = *product.BrandID
@@ -420,7 +420,7 @@ func (r *Repository) UpdateProduct(ctx context.Context, product *Product, storeI
 		cost = $6, store_id = $7, status = $8, updated_at = NOW(),
 		brand_id = $9, description = $10, tax_class_id = $11, weight_grams = $12, unit_of_measure_id = $13, default_discount_percent = $14
 		WHERE id = $15`
-	args := []interface{}{product.SKU, product.Name, barcode, categoryID, product.Price, product.Cost, storeIDVal, product.Status,
+	args := []any{product.SKU, product.Name, barcode, categoryID, product.Price, product.Cost, storeIDVal, product.Status,
 		brandID, description, taxClassID, weightGrams, unitOfMeasureID, defaultDiscount, product.ID}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
@@ -456,7 +456,7 @@ func (r *Repository) UpdateProduct(ctx context.Context, product *Product, storeI
 
 func (r *Repository) DeleteProduct(ctx context.Context, id int, storeID *int) error {
 	query := "UPDATE products SET deleted_at = NOW(), status = 'archived' WHERE id = $1"
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)
@@ -479,11 +479,11 @@ func (r *Repository) RestoreProduct(ctx context.Context, product *Product) error
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	var barcode interface{}
+	var barcode any
 	if product.Barcode != nil {
 		barcode = *product.Barcode
 	}
-	var categoryID, storeIDVal interface{}
+	var categoryID, storeIDVal any
 	if product.CategoryID != nil {
 		categoryID = *product.CategoryID
 	}

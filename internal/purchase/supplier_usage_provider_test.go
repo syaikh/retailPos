@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var poUsageSeq int64
+var poUsageSeq atomic.Int64
 
 func poUsageSuffix() string {
 	return fmt.Sprintf("%d", time.Now().UnixNano())
@@ -20,7 +20,7 @@ func poUsageSuffix() string {
 func insertUsagePO(ctx context.Context, t *testing.T, supplierID, userID int, status string) {
 	t.Helper()
 	// po_number is varchar(30); keep the token short while staying unique.
-	seq := (time.Now().UnixNano()%1000000)*100 + atomic.AddInt64(&poUsageSeq, 1)
+	seq := (time.Now().UnixNano()%1000000)*100 + poUsageSeq.Add(1)
 	poNumber := fmt.Sprintf("USG-%08d-%s", seq, status)
 	_, err := dbPool.Exec(ctx, `
 		INSERT INTO purchase_orders (po_number, supplier_id, store_id, status, created_by, updated_by)

@@ -7,14 +7,14 @@ import (
 )
 
 func TestScrubPII(t *testing.T) {
-	m := map[string]interface{}{
+	m := map[string]any{
 		"customer_name": "Budi",
 		"customer_id":   float64(7),
 		"total":         float64(1000),
-		"items": []interface{}{
-			map[string]interface{}{"name": "x", "phone": "0812"},
+		"items": []any{
+			map[string]any{"name": "x", "phone": "0812"},
 		},
-		"nested": map[string]interface{}{"email": "a@b.com", "ok": 1},
+		"nested": map[string]any{"email": "a@b.com", "ok": 1},
 	}
 
 	ScrubPII(m)
@@ -23,22 +23,22 @@ func TestScrubPII(t *testing.T) {
 	assert.Contains(t, m, "customer_id", "non-PII id should be kept")
 	assert.Contains(t, m, "total")
 
-	items := m["items"].([]interface{})
-	item := items[0].(map[string]interface{})
+	items := m["items"].([]any)
+	item := items[0].(map[string]any)
 	assert.NotContains(t, item, "phone", "nested PII must be removed")
 
-	nested := m["nested"].(map[string]interface{})
+	nested := m["nested"].(map[string]any)
 	assert.NotContains(t, nested, "email", "nested PII must be removed")
 	assert.Contains(t, nested, "ok")
 }
 
 func TestDiffChanges(t *testing.T) {
-	oldMap := map[string]interface{}{
+	oldMap := map[string]any{
 		"name":  "Widget",
 		"price": float64(1000),
 		"sku":   "A1",
 	}
-	newMap := map[string]interface{}{
+	newMap := map[string]any{
 		"name":  "Widget",
 		"price": float64(2000),
 		"color": "red",
@@ -58,8 +58,8 @@ func TestDiffChanges(t *testing.T) {
 
 	// Removed key: present in old, nil in new.
 	removedOld, removedNew := DiffChanges(
-		map[string]interface{}{"a": "x"},
-		map[string]interface{}{"b": "y"},
+		map[string]any{"a": "x"},
+		map[string]any{"b": "y"},
 	)
 	assert.Equal(t, "x", removedOld["a"])
 	assert.Nil(t, removedNew["a"])

@@ -44,7 +44,7 @@ func (a *testSaleStatsAdapter) GetActiveCustomerCount(ctx context.Context, db sh
 	query := `SELECT COUNT(DISTINCT customer_id) FROM sales
 		WHERE status = 'completed' AND customer_id IS NOT NULL
 		  AND created_at >= $1 AND created_at < $2`
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -55,7 +55,7 @@ func (a *testSaleStatsAdapter) GetActiveCustomerCount(ctx context.Context, db sh
 
 func (a *testSaleStatsAdapter) GetWeeklySales(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.WeeklyReportItem, error) {
 	query := shared.WeeklySalesQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -84,7 +84,7 @@ func (a *testSaleStatsAdapter) GetWeeklySales(ctx context.Context, db shared.DBP
 
 func (a *testSaleStatsAdapter) GetMonthlySales(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.MonthlyReportItem, error) {
 	query := shared.MonthlySalesQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -113,7 +113,7 @@ func (a *testSaleStatsAdapter) GetMonthlySales(ctx context.Context, db shared.DB
 
 func (a *testSaleStatsAdapter) GetPricingBreakdown(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.PricingBreakdownItem, error) {
 	query := shared.PricingBreakdownQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (s.store_id IS NULL OR s.store_id = $3)`
 		args = append(args, *storeID)
@@ -143,7 +143,7 @@ type testProductStatsAdapter struct {
 
 func (a *testProductStatsAdapter) GetActiveProductCount(ctx context.Context, db shared.DBPool, storeID *int) (count int64, err error) {
 	query := `SELECT COUNT(*) FROM products WHERE deleted_at IS NULL`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $1)`
 		args = append(args, *storeID)
@@ -158,7 +158,7 @@ type testStockStatsAdapter struct {
 
 func (a *testStockStatsAdapter) GetLowStockCount(ctx context.Context, db shared.DBPool, threshold int, storeID *int) (count int64, err error) {
 	query := `SELECT COUNT(*) FROM product_stock WHERE quantity <= $1`
-	args := []interface{}{threshold}
+	args := []any{threshold}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND store_id = $%d", len(args)+1)
 		args = append(args, *storeID)

@@ -32,13 +32,13 @@ func TestUOMAdapter_ValidateBusiness(t *testing.T) {
 func TestUOMAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":        1,
 				"Code":        "PCS",
 				"Name":        "Pieces",
@@ -55,7 +55,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "code and name only, isActive false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     2,
 				"Code":     "OZ",
 				"Name":     "Ounces",
@@ -70,7 +70,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "code is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 3,
 				"Code": "",
 				"Name": "EmptyCode",
@@ -79,7 +79,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "code key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 4,
 				"Name": "NoCode",
 			},
@@ -87,7 +87,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 5,
 				"Code": "XYZ",
 				"Name": "",
@@ -96,7 +96,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 6,
 				"Code": "ABC",
 			},
@@ -104,7 +104,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive defaults to true",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 7,
 				"Code": "KG",
 				"Name": "Kilograms",
@@ -118,7 +118,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive yes case insensitive",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     8,
 				"Code":     "LT",
 				"Name":     "Litre",
@@ -133,7 +133,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive numeric 1",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     9,
 				"Code":     "BOX",
 				"Name":     "Box",
@@ -148,7 +148,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive unrecognized defaults false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     10,
 				"Code":     "BAG",
 				"Name":     "Bag",
@@ -163,7 +163,7 @@ func TestUOMAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"Code": "SET",
 				"Name": "Set",
 			},
@@ -212,7 +212,7 @@ func TestUOMAdapter_ReposAdapter_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	inserted, err := ra.Insert(context.Background(), []interface{}{
+	inserted, err := ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Code: "L", Name: "Liter", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -232,7 +232,7 @@ func TestUOMAdapter_ReposAdapter_Insert_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Insert(context.Background(), []interface{}{
+	_, err = ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Code: "L", Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Code: "", Name: "NoCode", IsActive: true},
 	})
@@ -252,7 +252,7 @@ func TestUOMAdapter_ReposAdapter_Update(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	updated, err := ra.Update(context.Background(), []interface{}{
+	updated, err := ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Code: "KG", Name: "Kilogram", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -272,7 +272,7 @@ func TestUOMAdapter_ReposAdapter_Update_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Update(context.Background(), []interface{}{
+	_, err = ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Code: "KG", Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Code: "", Name: "NoCode", IsActive: true},
 	})

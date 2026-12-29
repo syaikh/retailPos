@@ -144,7 +144,7 @@ func (r *Repository) CreateSale(ctx context.Context, tx pgx.Tx, sale *Sale, item
 	sale.UpdatedAt = updatedAt.In(shared.JakartaLocation()).Format(time.RFC3339)
 
 	if len(items) > 0 {
-		rows := make([][]interface{}, len(items))
+		rows := make([][]any, len(items))
 		for i, item := range items {
 			origPrice := item.UnitPrice
 			if item.OriginalPrice != nil {
@@ -154,7 +154,7 @@ func (r *Repository) CreateSale(ctx context.Context, tx pgx.Tx, sale *Sale, item
 			if item.ProductName != "" {
 				productName = item.ProductName
 			}
-			rows[i] = []interface{}{
+			rows[i] = []any{
 				sale.ID, item.ProductID, item.Quantity, item.UnitPrice, item.Subtotal,
 				item.DPPAmount, item.TaxAmount,
 				item.PricingRuleID, item.PricingRuleName, item.PricingRuleType, item.Type,
@@ -183,7 +183,7 @@ func (r *Repository) CreateSalePayments(ctx context.Context, tx pgx.Tx, saleID i
 	}
 	for i := range payments {
 		p := payments[i]
-		var refNum interface{}
+		var refNum any
 		if p.ReferenceNumber != "" {
 			refNum = p.ReferenceNumber
 		}
@@ -244,7 +244,7 @@ func (r *Repository) GetSaleByID(ctx context.Context, id int, storeID *int) (*Sa
 		   ) as payments
 		FROM sales s
 		WHERE s.id = $1`
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (s.store_id IS NULL OR s.store_id = $%d)", len(args)+1)
 		args = append(args, *storeID)
@@ -463,14 +463,11 @@ func (r *Repository) GetAllSales(ctx context.Context, limit, offset int, cursor 
 		var itemProductIDs []int
 		// Process in chunks of 1000 to stay under PostgreSQL's parameter limit
 		for i := 0; i < len(saleIDs); i += 1000 {
-			end := i + 1000
-			if end > len(saleIDs) {
-				end = len(saleIDs)
-			}
+			end := min(i+1000, len(saleIDs))
 			chunk := saleIDs[i:end]
 
 			placeholders := make([]string, len(chunk))
-			args3 := make([]interface{}, len(chunk))
+			args3 := make([]any, len(chunk))
 			for j, id := range chunk {
 				placeholders[j] = fmt.Sprintf("$%d", j+1)
 				args3[j] = id
@@ -551,7 +548,7 @@ func (r *Repository) GetAllSales(ctx context.Context, limit, offset int, cursor 
 	return sales, total, next, nil
 }
 
-func (r *Repository) buildExportQuery(ctx context.Context, search string, minTotal, maxTotal *int, storeID *int, paymentMethods string, startDate, endDate string) (string, []interface{}, error) {
+func (r *Repository) buildExportQuery(ctx context.Context, search string, minTotal, maxTotal *int, storeID *int, paymentMethods string, startDate, endDate string) (string, []any, error) {
 	productIDs, customerIDs, err := r.resolveSearchIDs(ctx, search)
 	if err != nil {
 		return "", nil, err
@@ -831,7 +828,7 @@ func (r *Repository) GetParkedSales(ctx context.Context, ownerID, storeID *int) 
 		FROM sales s
 		WHERE s.status IN ('parked', 'recalled')
 	`
-	args := []interface{}{}
+	args := []any{}
 	if ownerID != nil {
 		args = append(args, *ownerID)
 		query += fmt.Sprintf(` AND s.cashier_id = $%d`, len(args))
@@ -885,7 +882,7 @@ func (r *Repository) GetParkedSales(ctx context.Context, ownerID, storeID *int) 
 			saleMap[sales[i].ID] = &sales[i]
 		}
 		placeholders := make([]string, len(saleIDs))
-		args := make([]interface{}, len(saleIDs))
+		args := make([]any, len(saleIDs))
 		for j, id := range saleIDs {
 			placeholders[j] = fmt.Sprintf("$%d", j+1)
 			args[j] = id
@@ -941,7 +938,7 @@ func (r *Repository) GetParkedSaleByID(ctx context.Context, id int, ownerID, sto
 		FROM sales s
 		WHERE s.id = $1 AND s.status IN ('parked', 'recalled')
 	`
-	args := []interface{}{id}
+	args := []any{id}
 	if ownerID != nil {
 		args = append(args, *ownerID)
 		query += fmt.Sprintf(` AND s.cashier_id = $%d`, len(args))
@@ -1016,7 +1013,7 @@ func (r *Repository) RecallSaleTx(ctx context.Context, tx pgx.Tx, saleID int, ow
 		UPDATE sales SET status = 'recalled', updated_at = NOW()
 		WHERE id = $1 AND status IN ('parked', 'recalled')
 	`
-	args := []interface{}{saleID}
+	args := []any{saleID}
 	if ownerID != nil {
 		args = append(args, *ownerID)
 		query += fmt.Sprintf(` AND cashier_id = $%d`, len(args))
@@ -1083,7 +1080,7 @@ func (r *Repository) CancelParkedSaleTx(ctx context.Context, tx pgx.Tx, saleID i
 		UPDATE sales SET status = 'cancelled', updated_at = NOW()
 		WHERE id = $1 AND status IN ('parked', 'recalled')
 	`
-	args := []interface{}{saleID}
+	args := []any{saleID}
 	if ownerID != nil {
 		args = append(args, *ownerID)
 		query += fmt.Sprintf(` AND cashier_id = $%d`, len(args))
@@ -1107,7 +1104,7 @@ func (r *Repository) ConsumeParkedSale(ctx context.Context, tx pgx.Tx, parkedSal
 		UPDATE sales SET status = 'cancelled', updated_at = NOW()
 		WHERE id = $1 AND status = 'recalled'
 	`
-	args := []interface{}{parkedSaleID}
+	args := []any{parkedSaleID}
 	if ownerID != nil {
 		args = append(args, *ownerID)
 		query += fmt.Sprintf(` AND cashier_id = $%d`, len(args))

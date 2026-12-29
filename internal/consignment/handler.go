@@ -747,7 +747,7 @@ func (h *Handler) ListReconciliations(c *gin.Context) {
 
 // --- helpers ---
 
-func (h *Handler) writeAudit(c *gin.Context, action string, entityID int, description string, extra map[string]interface{}) {
+func (h *Handler) writeAudit(c *gin.Context, action string, entityID int, description string, extra map[string]any) {
 	if h.auditSvc == nil {
 		return
 	}

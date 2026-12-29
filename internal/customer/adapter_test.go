@@ -31,13 +31,13 @@ func TestCustomerAdapter_ValidateBusiness(t *testing.T) {
 func TestCustomerAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     1,
 				"Name":     "John Doe",
 				"Phone":    "08123456789",
@@ -59,7 +59,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name only, optional fields empty",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 2,
 				"Name": "Jane Smith",
 			},
@@ -72,7 +72,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 3,
 				"Name": "",
 			},
@@ -80,14 +80,14 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 4,
 			},
 			wantErr: true,
 		},
 		{
 			name: "isActive defaults to true when absent",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  5,
 				"Name":  "DefaultActive",
 				"Phone": "081111111",
@@ -102,7 +102,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     6,
 				"Name":     "InactiveGuy",
 				"IsActive": "false",
@@ -116,7 +116,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive yes",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     7,
 				"Name":     "YesMan",
 				"IsActive": "yes",
@@ -130,7 +130,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive numeric 1",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     8,
 				"Name":     "NumberOne",
 				"IsActive": "1",
@@ -144,7 +144,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive unrecognized defaults false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     9,
 				"Name":     "Maybe",
 				"IsActive": "maybe",
@@ -158,7 +158,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"Name": "ZeroRow",
 			},
 			want: ImportRow{
@@ -170,7 +170,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "with store_id",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":      10,
 				"_store_id": 42,
 				"Name":      "StoreOwner",
@@ -179,7 +179,7 @@ func TestCustomerAdapter_MapToEntity(t *testing.T) {
 				Row:      10,
 				Name:     "StoreOwner",
 				IsActive: true,
-				StoreID:  intPtr(42),
+				StoreID:  new(42),
 			},
 		},
 	}
@@ -215,8 +215,8 @@ func TestStrVal(t *testing.T) {
 		want string
 	}{
 		{"nil pointer", nil, ""},
-		{"non-nil value", ptrHelper("hello"), "hello"},
-		{"empty string", ptrHelper(""), ""},
+		{"non-nil value", new("hello"), "hello"},
+		{"empty string", new(""), ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -225,19 +225,13 @@ func TestStrVal(t *testing.T) {
 	}
 }
 
-func intPtr(i int) *int { return &i }
-
-func ptrHelper(s string) *string {
-	return &s
-}
-
 func TestCustomerAdapter_Insert_Success(t *testing.T) {
 	ctx := context.Background()
 	repo := newWiredRepo()
 	adapter := NewAdapter(repo)
 	ra := adapter.Repository()
 
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{Row: 1, Name: "DB Insert 1", Phone: "0811111111", Email: "dbins1@test.com", IsActive: true},
 		ImportRow{Row: 2, Name: "DB Insert 2", Phone: "0812222222", Email: "dbins2@test.com", IsActive: true},
 	}
@@ -258,7 +252,7 @@ func TestCustomerAdapter_Insert_WithStoreID(t *testing.T) {
 	ra := adapter.Repository()
 
 	storeID := 1
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{Row: 1, Name: "Store Cust", Phone: "0813333333", Email: "store@test.com", IsActive: true, StoreID: &storeID},
 	}
 
@@ -274,11 +268,11 @@ func TestCustomerAdapter_Update_Success(t *testing.T) {
 	ra := adapter.Repository()
 
 	phone := "0814444444"
-	customer := &Customer{Name: "Before Update", Phone: &phone, Email: ptr("before@test.com"), IsActive: true}
+	customer := &Customer{Name: "Before Update", Phone: &phone, Email: new("before@test.com"), IsActive: true}
 	err := repo.CreateCustomer(ctx, customer)
 	require.NoError(t, err)
 
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{Row: 1, Name: "After Update", Phone: "0814444444", Email: "after@test.com", IsActive: true},
 	}
 
@@ -299,7 +293,7 @@ func TestCustomerAdapter_ExportData_Success(t *testing.T) {
 	ra := adapter.Repository()
 
 	phone := "0815555555"
-	customer := &Customer{Name: "Export Test", Phone: &phone, Email: ptr("export@test.com"), Address: ptr("Jl. Export"), IsActive: true}
+	customer := &Customer{Name: "Export Test", Phone: &phone, Email: new("export@test.com"), Address: new("Jl. Export"), IsActive: true}
 	err := repo.CreateCustomer(ctx, customer)
 	require.NoError(t, err)
 

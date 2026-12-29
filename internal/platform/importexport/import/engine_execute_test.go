@@ -14,25 +14,25 @@ import (
 )
 
 type mockRepo struct {
-	insertFn func(ctx context.Context, entities []interface{}) (int, error)
-	updateFn func(ctx context.Context, entities []interface{}) (int, error)
+	insertFn func(ctx context.Context, entities []any) (int, error)
+	updateFn func(ctx context.Context, entities []any) (int, error)
 }
 
-func (m *mockRepo) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (m *mockRepo) Insert(ctx context.Context, entities []any) (int, error) {
 	if m.insertFn != nil {
 		return m.insertFn(ctx, entities)
 	}
 	return len(entities), nil
 }
 
-func (m *mockRepo) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (m *mockRepo) Update(ctx context.Context, entities []any) (int, error) {
 	if m.updateFn != nil {
 		return m.updateFn(ctx, entities)
 	}
 	return len(entities), nil
 }
 
-func (m *mockRepo) ExportData(ctx context.Context, s schema.ModuleSchema) ([]map[string]interface{}, error) {
+func (m *mockRepo) ExportData(ctx context.Context, s schema.ModuleSchema) ([]map[string]any, error) {
 	return nil, nil
 }
 
@@ -42,17 +42,17 @@ func (m *mockRepo) LoadReferences(ctx context.Context, s schema.ModuleSchema) (m
 
 type mockAdapter struct {
 	moduleName    string
-	mapToEntityFn func(ctx context.Context, s schema.ModuleSchema, row map[string]interface{}) (interface{}, error)
+	mapToEntityFn func(ctx context.Context, s schema.ModuleSchema, row map[string]any) (any, error)
 	repo          *mockRepo
 }
 
 func (a *mockAdapter) ModuleName() string { return a.moduleName }
 
-func (a *mockAdapter) ValidateBusiness(ctx context.Context, s schema.ModuleSchema, rows []map[string]interface{}) []importexportshared.ValidationError {
+func (a *mockAdapter) ValidateBusiness(ctx context.Context, s schema.ModuleSchema, rows []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *mockAdapter) MapToEntity(ctx context.Context, s schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *mockAdapter) MapToEntity(ctx context.Context, s schema.ModuleSchema, row map[string]any) (any, error) {
 	if a.mapToEntityFn != nil {
 		return a.mapToEntityFn(ctx, s, row)
 	}
@@ -78,11 +78,11 @@ func registerMockAdapter(e *Engine, adapter *mockAdapter) {
 	_ = e.adapterReg.Register(adapter)
 }
 
-func newInsertRows(count int) ([]map[string]interface{}, []importexport.PreviewRow) {
-	rows := make([]map[string]interface{}, count)
+func newInsertRows(count int) ([]map[string]any, []importexport.PreviewRow) {
+	rows := make([]map[string]any, count)
 	previewRows := make([]importexport.PreviewRow, count)
-	for i := 0; i < count; i++ {
-		rows[i] = map[string]interface{}{
+	for i := range count {
+		rows[i] = map[string]any{
 			"Code":  fmt.Sprintf("CODE-%d", i+1),
 			"Name":  fmt.Sprintf("Item %d", i+1),
 			"Price": float64(100 * (i + 1)),
@@ -103,7 +103,7 @@ func TestExecuteImport_InsertSuccess(t *testing.T) {
 	adapter := &mockAdapter{
 		moduleName: "test",
 		repo: &mockRepo{
-			insertFn: func(ctx context.Context, entities []interface{}) (int, error) {
+			insertFn: func(ctx context.Context, entities []any) (int, error) {
 				inserted = len(entities)
 				return len(entities), nil
 			},
@@ -147,7 +147,7 @@ func TestExecuteImport_UpdateSuccess(t *testing.T) {
 	adapter := &mockAdapter{
 		moduleName: "test",
 		repo: &mockRepo{
-			updateFn: func(ctx context.Context, entities []interface{}) (int, error) {
+			updateFn: func(ctx context.Context, entities []any) (int, error) {
 				updated = len(entities)
 				return len(entities), nil
 			},
@@ -155,10 +155,10 @@ func TestExecuteImport_UpdateSuccess(t *testing.T) {
 	}
 	registerMockAdapter(e, adapter)
 
-	rows := make([]map[string]interface{}, 2)
+	rows := make([]map[string]any, 2)
 	previewRows := make([]importexport.PreviewRow, 2)
-	for i := 0; i < 2; i++ {
-		rows[i] = map[string]interface{}{
+	for i := range 2 {
+		rows[i] = map[string]any{
 			"Code":  fmt.Sprintf("CODE-%d", i+1),
 			"Name":  fmt.Sprintf("Item %d", i+1),
 			"Price": float64(100 * (i + 1)),
@@ -200,7 +200,7 @@ func TestExecuteImport_InsertFailure(t *testing.T) {
 	adapter := &mockAdapter{
 		moduleName: "test",
 		repo: &mockRepo{
-			insertFn: func(ctx context.Context, entities []interface{}) (int, error) {
+			insertFn: func(ctx context.Context, entities []any) (int, error) {
 				return 0, fmt.Errorf("duplicate key")
 			},
 		},
@@ -235,18 +235,18 @@ func TestExecuteImport_UpdateFailure(t *testing.T) {
 	adapter := &mockAdapter{
 		moduleName: "test",
 		repo: &mockRepo{
-			updateFn: func(ctx context.Context, entities []interface{}) (int, error) {
+			updateFn: func(ctx context.Context, entities []any) (int, error) {
 				return 0, fmt.Errorf("update constraint")
 			},
 		},
 	}
 	registerMockAdapter(e, adapter)
 
-	rows := make([]map[string]interface{}, 1)
+	rows := make([]map[string]any, 1)
 	previewRows := []importexport.PreviewRow{
-		{RowNumber: 2, Status: "update", NewValues: map[string]interface{}{"Code": "A", "Name": "B", "Price": 1.0}},
+		{RowNumber: 2, Status: "update", NewValues: map[string]any{"Code": "A", "Name": "B", "Price": 1.0}},
 	}
-	rows[0] = map[string]interface{}{"Code": "A", "Name": "B", "Price": 1.0}
+	rows[0] = map[string]any{"Code": "A", "Name": "B", "Price": 1.0}
 
 	state := &PreviewState{
 		Module:  "test",
@@ -274,7 +274,7 @@ func TestExecuteImport_MapToEntityError(t *testing.T) {
 
 	adapter := &mockAdapter{
 		moduleName: "test",
-		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]any) (any, error) {
 			return nil, fmt.Errorf("invalid entity data")
 		},
 		repo: &mockRepo{},
@@ -312,7 +312,7 @@ func TestExecuteImport_ErrorRowsSkipped(t *testing.T) {
 	}
 	registerMockAdapter(e, adapter)
 
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A", "Name": "Good", "Price": 100.0},
 		{"Code": "B", "Name": "Bad", "Price": 50.0},
 	}
@@ -347,10 +347,10 @@ func TestExecuteImport_ErrorRowsSkipped(t *testing.T) {
 func TestExecuteImport_StoreIDInjected(t *testing.T) {
 	e, progEng := newTestEngine()
 
-	var capturedRow map[string]interface{}
+	var capturedRow map[string]any
 	adapter := &mockAdapter{
 		moduleName: "test",
-		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]any) (any, error) {
 			capturedRow = row
 			return row, nil
 		},
@@ -386,7 +386,7 @@ func TestExecuteImport_OutOfBoundsRowSkipped(t *testing.T) {
 	entityCount := 0
 	adapter := &mockAdapter{
 		moduleName: "test",
-		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+		mapToEntityFn: func(ctx context.Context, s schema.ModuleSchema, row map[string]any) (any, error) {
 			entityCount++
 			return row, nil
 		},
@@ -395,14 +395,14 @@ func TestExecuteImport_OutOfBoundsRowSkipped(t *testing.T) {
 	registerMockAdapter(e, adapter)
 
 	previewRows := []importexport.PreviewRow{
-		{RowNumber: 99, Status: "insert", NewValues: map[string]interface{}{"Code": "X"}},
-		{RowNumber: -1, Status: "insert", NewValues: map[string]interface{}{"Code": "Y"}},
+		{RowNumber: 99, Status: "insert", NewValues: map[string]any{"Code": "X"}},
+		{RowNumber: -1, Status: "insert", NewValues: map[string]any{"Code": "Y"}},
 	}
 
 	state := &PreviewState{
 		Module:  "test",
 		Schema:  testSchema,
-		Rows:    []map[string]interface{}{},
+		Rows:    []map[string]any{},
 		Result:  &importexport.PreviewResult{TotalRows: 2, Rows: previewRows},
 		Created: time.Now(),
 	}
@@ -425,7 +425,7 @@ func TestExecuteImport_MixedInsertAndError(t *testing.T) {
 	}
 	registerMockAdapter(e, adapter)
 
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A", "Name": "Good", "Price": 100.0},
 		{"Code": "B", "Name": "Bad", "Price": 50.0},
 		{"Code": "C", "Name": "Also Good", "Price": 200.0},
@@ -496,7 +496,7 @@ func TestExecuteImport_ExecuteHappyPath(t *testing.T) {
 	adapter := &mockAdapter{
 		moduleName: "test",
 		repo: &mockRepo{
-			insertFn: func(ctx context.Context, entities []interface{}) (int, error) {
+			insertFn: func(ctx context.Context, entities []any) (int, error) {
 				return len(entities), nil
 			},
 		},
@@ -539,7 +539,7 @@ func TestExecuteImport_ExecuteNoAdapter(t *testing.T) {
 	state := &PreviewState{
 		Module:  "unknown-module",
 		Schema:  testSchema,
-		Rows:    []map[string]interface{}{},
+		Rows:    []map[string]any{},
 		Result:  &importexport.PreviewResult{TotalRows: 0},
 		Created: time.Now(),
 	}

@@ -766,7 +766,7 @@ func TestService_ListReceipts_PaginationAndSearch(t *testing.T) {
 	svc, sup, store := setupArrangement(t, product)
 	userID := insertTestUser(ctx, t)
 
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		_, err := svc.CreateReceipt(ctx, &ReceiptRequest{
 			ArrangementID: arrID(t, svc, store),
 			Items:         []ReceiptItemRequest{{ProductID: product, AcceptedQty: 5}},

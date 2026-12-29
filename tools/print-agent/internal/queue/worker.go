@@ -27,7 +27,7 @@ type Worker struct {
 	renderReturn RenderReturnFunc
 	renderDrawer RenderDrawerFunc
 	trans        transport.Transport
-	logf         func(string, ...interface{})
+	logf         func(string, ...any)
 }
 
 // NewWorker builds a worker. The render function must be set (defaults to

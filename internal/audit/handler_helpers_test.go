@@ -21,7 +21,7 @@ func TestGenerateAuditDescription(t *testing.T) {
 			log: &Log{
 				Action:     "CREATE",
 				EntityType: "product",
-				NewValues:  map[string]interface{}{"name": "Widget"},
+				NewValues:  map[string]any{"name": "Widget"},
 			},
 			want: "Created product: Widget",
 		},
@@ -30,7 +30,7 @@ func TestGenerateAuditDescription(t *testing.T) {
 			log: &Log{
 				Action:     "UPDATE",
 				EntityType: "user",
-				NewValues:  map[string]interface{}{"username": "john"},
+				NewValues:  map[string]any{"username": "john"},
 			},
 			want: "Updated user: john",
 		},
@@ -39,7 +39,7 @@ func TestGenerateAuditDescription(t *testing.T) {
 			log: &Log{
 				Action:     "DELETE",
 				EntityType: "category",
-				NewValues:  map[string]interface{}{"name": "Electronics"},
+				NewValues:  map[string]any{"name": "Electronics"},
 			},
 			want: "Deleted category: Electronics",
 		},
@@ -75,7 +75,7 @@ func TestGenerateAuditDescription(t *testing.T) {
 			log: &Log{
 				Action:     "CUSTOM",
 				EntityType: "entity",
-				NewValues:  map[string]interface{}{"name": "something"},
+				NewValues:  map[string]any{"name": "something"},
 			},
 			want: "Custom entity: something",
 		},
@@ -92,7 +92,7 @@ func TestGenerateAuditDescription(t *testing.T) {
 			log: &Log{
 				Action:     "CREATE",
 				EntityType: "sale",
-				NewValues:  map[string]interface{}{"invoice_number": "INV-001"},
+				NewValues:  map[string]any{"invoice_number": "INV-001"},
 			},
 			want: "Created sale: INV-001",
 		},

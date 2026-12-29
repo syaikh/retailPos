@@ -69,11 +69,11 @@ func (a *adapter) ModuleName() string {
 	return "products"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	sku, _ := row["SKU"].(string)
 	if sku == "" {
 		return nil, fmt.Errorf("SKU is required")
@@ -132,7 +132,7 @@ type productRepoAdapter struct {
 	uomRepo      UOMRefRepo
 }
 
-func (r *productRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *productRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	catMap, brandMap, uomMap, err := r.batchResolveAll(ctx, entities)
 	if err != nil {
 		return 0, err
@@ -149,7 +149,7 @@ func (r *productRepoAdapter) Insert(ctx context.Context, entities []interface{})
 	return r.repo.BulkInsertProducts(ctx, payloads)
 }
 
-func (r *productRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *productRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	catMap, brandMap, uomMap, err := r.batchResolveAll(ctx, entities)
 	if err != nil {
 		return 0, err
@@ -166,7 +166,7 @@ func (r *productRepoAdapter) Update(ctx context.Context, entities []interface{})
 	return r.repo.BulkUpdateProducts(ctx, payloads)
 }
 
-func (r *productRepoAdapter) batchResolveAll(ctx context.Context, entities []interface{}) (catMap, brandMap, uomMap map[string]int, err error) {
+func (r *productRepoAdapter) batchResolveAll(ctx context.Context, entities []any) (catMap, brandMap, uomMap map[string]int, err error) {
 	catNames := make(map[string]bool)
 	brandNames := make(map[string]bool)
 	uomCodes := make(map[string]bool)
@@ -276,16 +276,16 @@ func (r *productRepoAdapter) resolveReferences(row ImportRow, catMap, brandMap, 
 	}, nil
 }
 
-func (r *productRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *productRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	storeID := middleware.StoreIDFromContext(ctx)
 	products, err := r.repo.GetAllProductsForExport(ctx, storeID)
 	if err != nil {
 		return nil, err
 	}
 	viewCost := ownership.CanAccessAll(middleware.PermissionsFromContext(ctx), permissions.ProductCostView)
-	result := make([]map[string]interface{}, len(products))
+	result := make([]map[string]any, len(products))
 	for i, p := range products {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"SKU":           p.SKU,
 			"Name":          p.Name,
 			"Barcode":       nilStr(p.Barcode),
@@ -356,14 +356,14 @@ func nilStr(s *string) string {
 	return *s
 }
 
-func nilInt(i *int) interface{} {
+func nilInt(i *int) any {
 	if i == nil {
 		return nil
 	}
 	return *i
 }
 
-func floatToInt(v interface{}) int {
+func floatToInt(v any) int {
 	switch val := v.(type) {
 	case float64:
 		return int(math.Round(val))

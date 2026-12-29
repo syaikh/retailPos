@@ -268,7 +268,7 @@ func TestMockHandler_GetProducts_ByIDs(t *testing.T) {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("GET", "/products?ids=1,2,3", nil))
 		assert.Equal(t, http.StatusOK, w.Code)
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, float64(3), resp["total"])
 	})
@@ -279,7 +279,7 @@ func TestMockHandler_GetProducts_ByIDs(t *testing.T) {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("GET", "/products?ids=abc,xyz", nil))
 		assert.Equal(t, http.StatusOK, w.Code)
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, float64(0), resp["total"])
 		assert.Equal(t, "[]", fmt.Sprint(resp["data"]))
@@ -647,7 +647,7 @@ func TestMockHandler_GetNextSKU(t *testing.T) {
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/products/next-sku", nil))
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Equal(t, "PRD-00001", resp["data"])
 }

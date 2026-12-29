@@ -16,7 +16,7 @@ func (v *TypeValidator) Name() string {
 	return "type"
 }
 
-func (v *TypeValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (v *TypeValidator) Validate(_ context.Context, s importexportshared.ModuleSchema, rows []map[string]any, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	var errs []importexportshared.ValidationError
 
 	for i, row := range rows {

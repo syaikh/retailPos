@@ -9,7 +9,7 @@ import (
 	importexportshared "retail-pos-system/internal/shared/importexport"
 )
 
-func GeneratePreview(s schema.ModuleSchema, rows []map[string]interface{}, errs []importexportshared.ValidationError) *importexport.PreviewResult {
+func GeneratePreview(s schema.ModuleSchema, rows []map[string]any, errs []importexportshared.ValidationError) *importexport.PreviewResult {
 	errMap := buildErrorMap(errs)
 	seenKeys := make(map[string]int)
 
@@ -60,7 +60,7 @@ func buildErrorMap(errs []importexportshared.ValidationError) map[int][]importex
 	return m
 }
 
-func isUpdate(s schema.ModuleSchema, row map[string]interface{}, seenKeys map[string]int) bool {
+func isUpdate(s schema.ModuleSchema, row map[string]any, seenKeys map[string]int) bool {
 	bk := buildRowBusinessKey(s.BusinessKeys, row)
 	if bk == "" {
 		return false
@@ -69,7 +69,7 @@ func isUpdate(s schema.ModuleSchema, row map[string]interface{}, seenKeys map[st
 	return exists
 }
 
-func buildRowBusinessKey(keys []string, row map[string]interface{}) string {
+func buildRowBusinessKey(keys []string, row map[string]any) string {
 	parts := make([]string, 0, len(keys))
 	for _, k := range keys {
 		v, ok := row[k]
@@ -84,8 +84,8 @@ func buildRowBusinessKey(keys []string, row map[string]interface{}) string {
 	return strings.Join(parts, "|")
 }
 
-func stripInternalKeys(row map[string]interface{}) map[string]interface{} {
-	out := make(map[string]interface{}, len(row))
+func stripInternalKeys(row map[string]any) map[string]any {
+	out := make(map[string]any, len(row))
 	for k, v := range row {
 		if strings.HasPrefix(k, "_") {
 			continue

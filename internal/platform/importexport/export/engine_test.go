@@ -21,7 +21,7 @@ var testSchema = schema.ModuleSchema{
 	},
 }
 
-var testData = []map[string]interface{}{
+var testData = []map[string]any{
 	{"Name": "Widget", "Price": "100", "Active": "true"},
 	{"Name": "Gadget", "Price": "200.50", "Active": "false"},
 }
@@ -57,7 +57,7 @@ func TestExportCSVFormulaInjection(t *testing.T) {
 			{Name: "Name", Type: schema.ColString, Label: "Name", Exportable: true},
 		},
 	}
-	data := []map[string]interface{}{
+	data := []map[string]any{
 		{"Name": "=SUM(1,1)"},
 	}
 	var buf bytes.Buffer
@@ -75,7 +75,7 @@ func TestExportCSVFormulaInjection(t *testing.T) {
 func TestExportCSVEmptyData(t *testing.T) {
 	e := NewEngine()
 	var buf bytes.Buffer
-	err := e.Export(&buf, testSchema, []map[string]interface{}{}, FormatCSV)
+	err := e.Export(&buf, testSchema, []map[string]any{}, FormatCSV)
 	if err != nil {
 		t.Fatalf("Export CSV failed: %v", err)
 	}
@@ -101,7 +101,7 @@ func TestExportXLSX(t *testing.T) {
 func TestExportXLSXEmptyData(t *testing.T) {
 	e := NewEngine()
 	var buf bytes.Buffer
-	err := e.Export(&buf, testSchema, []map[string]interface{}{}, FormatXLSX)
+	err := e.Export(&buf, testSchema, []map[string]any{}, FormatXLSX)
 	if err != nil {
 		t.Fatalf("Export XLSX empty failed: %v", err)
 	}
@@ -122,7 +122,7 @@ func TestExportInvalidFormat(t *testing.T) {
 func TestFormatValue(t *testing.T) {
 	tests := []struct {
 		t    schema.ColumnType
-		v    interface{}
+		v    any
 		want string
 	}{
 		{schema.ColNumber, "100", "100"},

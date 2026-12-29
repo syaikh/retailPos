@@ -34,21 +34,21 @@ func New(defaultTTL, cleanupInterval time.Duration) *Cache {
 	}
 }
 
-func (c *Cache) Set(key string, value interface{}) {
+func (c *Cache) Set(key string, value any) {
 	c.mu.Lock()
 	c.keys[key] = struct{}{}
 	c.mu.Unlock()
 	c.store.SetWithTTL(key, value, 1, c.defaultTTL+jitter(c.defaultTTL))
 }
 
-func (c *Cache) SetWithTTL(key string, value interface{}, ttl time.Duration) {
+func (c *Cache) SetWithTTL(key string, value any, ttl time.Duration) {
 	c.mu.Lock()
 	c.keys[key] = struct{}{}
 	c.mu.Unlock()
 	c.store.SetWithTTL(key, value, 1, ttl+jitter(ttl))
 }
 
-func (c *Cache) Get(key string) (interface{}, bool) {
+func (c *Cache) Get(key string) (any, bool) {
 	return c.store.Get(key)
 }
 

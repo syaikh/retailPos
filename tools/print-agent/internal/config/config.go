@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -106,7 +107,7 @@ func Load() Config {
 	c.DrawerPulseMs, errPulse = loadUint8("PRINT_DRAWER_PULSE_MS", 0)
 	c.drawerErr = errors.Join(errPin, errPulse)
 	if v := os.Getenv("ALLOWED_ORIGINS"); v != "" {
-		for _, o := range strings.Split(v, ",") {
+		for o := range strings.SplitSeq(v, ",") {
 			if o = strings.TrimSpace(o); o != "" {
 				c.AllowedOrigins = append(c.AllowedOrigins, o)
 			}
@@ -143,11 +144,9 @@ func (c Config) Validate() error {
 			"an unset list lets any website the cashier visits print to this till. " +
 			"Use the same value as the backend's CORS_ORIGIN")
 	}
-	for _, o := range c.AllowedOrigins {
-		if o == "*" {
-			return errors.New(`ALLOWED_ORIGINS must not be "*" when ENV=production; ` +
-				"list the exact origin of the POS frontend instead")
-		}
+	if slices.Contains(c.AllowedOrigins, "*") {
+		return errors.New(`ALLOWED_ORIGINS must not be "*" when ENV=production; ` +
+			"list the exact origin of the POS frontend instead")
 	}
 	return nil
 }

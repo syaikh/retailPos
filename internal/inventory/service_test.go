@@ -17,11 +17,11 @@ import (
 
 type failingEventBus struct{}
 
-func (f *failingEventBus) Publish(_ context.Context, _ string, _ interface{}) error {
+func (f *failingEventBus) Publish(_ context.Context, _ string, _ any) error {
 	return fmt.Errorf("publish failed")
 }
 
-func (f *failingEventBus) PublishCritical(_ context.Context, _ string, _ interface{}) error {
+func (f *failingEventBus) PublishCritical(_ context.Context, _ string, _ any) error {
 	return fmt.Errorf("publish failed")
 }
 
@@ -155,7 +155,7 @@ func TestInventoryService_AdjustStockBatch(t *testing.T) {
 	}, 1, "service batch test")
 	require.NoError(t, err)
 
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		select {
 		case <-published:
 		case <-time.After(time.Second):

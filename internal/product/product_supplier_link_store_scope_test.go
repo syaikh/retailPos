@@ -18,8 +18,6 @@ import (
 // terms it has not overridden, may write only its own row, and cannot reach the
 // global one — which belongs to the whole estate.
 
-func scopeIntPtr(v int) *int { return &v }
-
 // insertScopeStore creates a store to scope against. Only name is required, and
 // lower(name) is unique, so a timestamp suffix is enough to stay distinct
 // across runs.
@@ -372,7 +370,7 @@ func TestGetAllProducts_SupplierFilterIsStoreScoped(t *testing.T) {
 	// linkedToB is reachable only through store B's own terms.
 	linkedToB := insertScopeProduct(t, "linked-to-b")
 	require.NoError(t, store.CreateLink(ctx, dbPool, &shared.ProductSupplier{
-		ProductID: linkedToB, SupplierID: supplierID, UnitCost: 7000, StoreID: scopeIntPtr(storeB),
+		ProductID: linkedToB, SupplierID: supplierID, UnitCost: 7000, StoreID: new(storeB),
 	}))
 
 	// globallyLinked carries the estate-wide default, so every store inherits it.
@@ -384,7 +382,7 @@ func TestGetAllProducts_SupplierFilterIsStoreScoped(t *testing.T) {
 	visibleTo := func(storeID *int) map[int]bool {
 		t.Helper()
 		rows, total, err := repo.GetAllProducts(ctx, 200, 0, "", nil, "name", "asc",
-			nil, storeID, "", scopeIntPtr(supplierID), nil, "")
+			nil, storeID, "", new(supplierID), nil, "")
 		require.NoError(t, err)
 		require.GreaterOrEqual(t, total, 1)
 
@@ -396,13 +394,13 @@ func TestGetAllProducts_SupplierFilterIsStoreScoped(t *testing.T) {
 	}
 
 	t.Run("a store cannot find a product through another store's link", func(t *testing.T) {
-		seen := visibleTo(scopeIntPtr(storeA))
+		seen := visibleTo(new(storeA))
 		assert.False(t, seen[linkedToB], "store B's private terms must not surface in store A")
 		assert.True(t, seen[globallyLinked], "the estate-wide default is inherited by every store")
 	})
 
 	t.Run("the owning store sees its own link", func(t *testing.T) {
-		seen := visibleTo(scopeIntPtr(storeB))
+		seen := visibleTo(new(storeB))
 		assert.True(t, seen[linkedToB])
 		assert.True(t, seen[globallyLinked])
 	})
@@ -418,7 +416,7 @@ func TestGetAllProducts_SupplierFilterIsStoreScoped(t *testing.T) {
 		// same unscoped subquery; a fix applied to only one of them would make
 		// pagination lie, so both are asserted through the same call.
 		_, total, err := repo.GetAllProducts(ctx, 1, 0, "", nil, "name", "asc",
-			nil, scopeIntPtr(storeA), "", scopeIntPtr(supplierID), nil, "")
+			nil, new(storeA), "", new(supplierID), nil, "")
 		require.NoError(t, err)
 		assert.Equal(t, 1, total, "store A inherits only the global link")
 	})

@@ -63,7 +63,7 @@ func TestHistoryStore_SaveSnapshot(t *testing.T) {
 	ctx := context.Background()
 	jobID := insertImportJob(ctx, t)
 
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"name": "John", "age": float64(30)},
 		{"name": "Jane", "age": float64(25)},
 	}
@@ -94,8 +94,8 @@ func TestHistoryStore_SaveRow(t *testing.T) {
 	ctx := context.Background()
 	jobID := insertImportJob(ctx, t)
 
-	oldVals := map[string]interface{}{"name": "John"}
-	newVals := map[string]interface{}{"name": "Jane"}
+	oldVals := map[string]any{"name": "John"}
+	newVals := map[string]any{"name": "Jane"}
 	entityID := 42
 
 	err := store.SaveRow(ctx, jobID, 1, "success", &entityID, oldVals, newVals)
@@ -175,10 +175,10 @@ func TestSnapshotData_JSONRoundTrip(t *testing.T) {
 	jobID := insertImportJob(ctx, t)
 
 	original := SnapshotData{
-		RowsData: []map[string]interface{}{
+		RowsData: []map[string]any{
 			{"id": float64(1), "name": "Test"},
 		},
-		SchemaSnapshot: map[string]interface{}{
+		SchemaSnapshot: map[string]any{
 			"module_name": "test",
 			"version":     "1.0",
 		},

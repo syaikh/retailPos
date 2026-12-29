@@ -28,7 +28,7 @@ func (p *Pipeline) Add(v Validator) {
 	p.validators = append(p.validators, v)
 }
 
-func (p *Pipeline) Run(ctx context.Context, s importexportshared.ModuleSchema, rows []map[string]interface{}, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (p *Pipeline) Run(ctx context.Context, s importexportshared.ModuleSchema, rows []map[string]any, refs map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	var allErrors []importexportshared.ValidationError
 	for _, v := range p.validators {
 		errs := v.Validate(ctx, s, rows, refs)

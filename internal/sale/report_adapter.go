@@ -33,7 +33,7 @@ func (ReportAdapter) GetCompletedSalesStats(ctx context.Context, db shared.DBPoo
 	// COUNT stays gross on both sides: a refund is not a sale, so it must not
 	// reduce the number of sales.
 	storeFilter := ""
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		storeFilter = ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -51,7 +51,7 @@ func (ReportAdapter) GetActiveCustomerCount(ctx context.Context, db shared.DBPoo
 	query := `SELECT COUNT(DISTINCT customer_id) FROM sales
 		WHERE status = 'completed' AND customer_id IS NOT NULL
 		  AND created_at >= $1 AND created_at < $2`
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -62,7 +62,7 @@ func (ReportAdapter) GetActiveCustomerCount(ctx context.Context, db shared.DBPoo
 
 func (ReportAdapter) GetWeeklySales(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.WeeklyReportItem, error) {
 	query := shared.WeeklySalesQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -91,7 +91,7 @@ func (ReportAdapter) GetWeeklySales(ctx context.Context, db shared.DBPool, start
 
 func (ReportAdapter) GetMonthlySales(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.MonthlyReportItem, error) {
 	query := shared.MonthlySalesQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $3)`
 		args = append(args, *storeID)
@@ -120,7 +120,7 @@ func (ReportAdapter) GetMonthlySales(ctx context.Context, db shared.DBPool, star
 
 func (ReportAdapter) GetPricingBreakdown(ctx context.Context, db shared.DBPool, start, end time.Time, storeID *int) ([]shared.PricingBreakdownItem, error) {
 	query := shared.PricingBreakdownQueryTemplate
-	args := []interface{}{start, end}
+	args := []any{start, end}
 	if storeID != nil {
 		query += ` AND (s.store_id IS NULL OR s.store_id = $3)`
 		args = append(args, *storeID)

@@ -217,6 +217,9 @@ func loadProducts(ctx context.Context, db *sql.DB) ([]dailySaleProduct, error) {
 			out = append(out, p)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
@@ -239,6 +242,9 @@ func loadCashierUserIDs(ctx context.Context, db *sql.DB) ([]int, error) {
 		if err := rows.Scan(&id); err == nil {
 			out = append(out, id)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -271,6 +277,9 @@ func loadStoreIDs(ctx context.Context, db *sql.DB) ([]int, error) {
 			out = append(out, id)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
@@ -290,6 +299,9 @@ func loadCustomerIDs(ctx context.Context, db *sql.DB) ([]int, error) {
 			out = append(out, id)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
@@ -305,7 +317,7 @@ func buildRecords(
 	salesCount, startSeq int,
 ) []dailySaleRecord {
 	records := make([]dailySaleRecord, 0, salesCount)
-	for i := 0; i < salesCount; i++ {
+	for i := range salesCount {
 		createdAt := randomTimeInDate(targetDate, now)
 
 		numItems := 1 + randIntn(4) // 1-4 items (most common)
@@ -351,7 +363,7 @@ func randomTimeInDate(d time.Time, now time.Time) time.Time {
 	// Weighted hour distribution for 24/7 store
 	// Higher weight for peak hours (09-21) but still allow all hours
 	hourWeights := make([]int, 24)
-	for h := 0; h < 24; h++ {
+	for h := range 24 {
 		switch {
 		case h >= 9 && h < 21:
 			hourWeights[h] = 15 // Peak business hours
@@ -405,7 +417,7 @@ func selectItems(products []dailySaleProduct, count int) []dailySaleItem {
 		return nil
 	}
 	items := make([]dailySaleItem, 0, count)
-	for i := 0; i < count; i++ {
+	for range count {
 		p := products[randIntn(len(products))]
 		qty := pickQty(p.Category)
 		items = append(items, dailySaleItem{
@@ -484,10 +496,8 @@ func insertRecords(ctx context.Context, db *sql.DB, records []dailySaleRecord) i
 		close(jobs)
 	}()
 
-	for w := 0; w < workers; w++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			for sale := range jobs {
 				if err := persistOne(ctx, db, sale); err != nil {
 					errCh <- fmt.Errorf("invoice %s: %w", sale.Invoice, err)
@@ -497,7 +507,7 @@ func insertRecords(ctx context.Context, db *sql.DB, records []dailySaleRecord) i
 					mu.Unlock()
 				}
 			}
-		}()
+		})
 	}
 
 	wg.Wait()

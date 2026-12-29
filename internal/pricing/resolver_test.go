@@ -721,8 +721,6 @@ func ruleAdvanced(id int, pType Type, method Method, value float64, minQty int, 
 	return r
 }
 
-func intPtr(v int) *int { return &v }
-
 func TestResolver_Resolve_StackingTwoPromotions(t *testing.T) {
 	base := 100000
 	repo := &mockRepo{
@@ -783,7 +781,7 @@ func TestResolver_Resolve_RecurrenceDayBlocked(t *testing.T) {
 }
 
 func TestResolver_Resolve_StoreFilterMatch(t *testing.T) {
-	storeID := intPtr(1)
+	storeID := new(1)
 	repo := &mockRepo{
 		basePrices: map[int]int{1: 100000},
 		rules: map[int][]Rule{
@@ -798,8 +796,8 @@ func TestResolver_Resolve_StoreFilterMatch(t *testing.T) {
 }
 
 func TestResolver_Resolve_StoreFilterMismatch(t *testing.T) {
-	storeIDRule := intPtr(1)
-	storeIDCtx := intPtr(99)
+	storeIDRule := new(1)
+	storeIDCtx := new(99)
 	repo := &mockRepo{
 		basePrices: map[int]int{1: 100000},
 		rules: map[int][]Rule{
@@ -814,8 +812,8 @@ func TestResolver_Resolve_StoreFilterMismatch(t *testing.T) {
 }
 
 func TestResolver_Resolve_CategoryScoped_WinsOverBrandScoped(t *testing.T) {
-	catID := intPtr(5)
-	brandID := intPtr(3)
+	catID := new(5)
+	brandID := new(3)
 	catRuleID, brandRuleID := 10, 20
 	repo := &mockRepo{
 		basePrices: map[int]int{1: 100000},
@@ -838,7 +836,7 @@ func TestResolver_Resolve_CategoryScoped_WinsOverBrandScoped(t *testing.T) {
 }
 
 func TestResolver_Resolve_CustomerGroupFilterMatch(t *testing.T) {
-	vipGroup := intPtr(3)
+	vipGroup := new(3)
 	repo := &mockRepo{
 		basePrices: map[int]int{1: 100000},
 		rules: map[int][]Rule{
@@ -853,7 +851,7 @@ func TestResolver_Resolve_CustomerGroupFilterMatch(t *testing.T) {
 }
 
 func TestResolver_Resolve_MaxQuantityFilter(t *testing.T) {
-	maxQty := intPtr(5)
+	maxQty := new(5)
 	repo := &mockRepo{
 		basePrices: map[int]int{1: 100000},
 		rules: map[int][]Rule{

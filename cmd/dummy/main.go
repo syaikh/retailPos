@@ -828,6 +828,9 @@ func getExistingProducts(ctx context.Context, db *sql.DB) []ProductInfo {
 		}
 		products = append(products, p)
 	}
+	if err := rows.Err(); err != nil {
+		log.Printf("failed to iterate products: %v", err)
+	}
 	return products
 }
 
@@ -847,10 +850,7 @@ func ensureCategories(ctx context.Context, db *sql.DB, targetCount int) []int {
 		fmt.Printf("   Creating %d additional categories...\n", needed)
 
 		startIdx := len(existingIDs)
-		endIdx := startIdx + needed
-		if endIdx > len(categories) {
-			endIdx = len(categories)
-		}
+		endIdx := min(startIdx+needed, len(categories))
 
 		for i := startIdx; i < endIdx; i++ {
 			catName := categories[i]
@@ -1016,6 +1016,10 @@ func ensureWarehouses(ctx context.Context, db *sql.DB, numWarehousesPerStore int
 			storeIDs = append(storeIDs, id)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		fmt.Printf("Warning: failed to iterate stores for warehouses: %v\n", err)
+		return
+	}
 	if len(storeIDs) == 0 {
 		fmt.Println("Warning: no stores found, skipping warehouse creation")
 		return
@@ -1077,7 +1081,7 @@ func ensureStorageLocations(ctx context.Context, db *sql.DB, storageZones, stora
 
 	// Generate zone labels: A, B, C, ... up to storageZones
 	zones := make([]string, storageZones)
-	for i := 0; i < storageZones; i++ {
+	for i := range storageZones {
 		zones[i] = string(rune('A' + i))
 	}
 
@@ -1164,6 +1168,11 @@ func backfillRackStock(ctx context.Context, db *sql.DB) {
 				ids = append(ids, id)
 			}
 		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			fmt.Printf("Warning: failed to iterate storage locations for warehouse %d: %v\n", whID, err)
+			continue
+		}
 		_ = rows.Close()
 		if len(ids) > 0 {
 			whList = append(whList, whLocations{id: whID, locationIDs: ids})
@@ -1189,6 +1198,10 @@ func backfillRackStock(ctx context.Context, db *sql.DB) {
 		if err := prodRows.Scan(&id); err == nil {
 			productIDs = append(productIDs, id)
 		}
+	}
+	if err := prodRows.Err(); err != nil {
+		fmt.Printf("Warning: failed to iterate products for rack stock: %v\n", err)
+		return
 	}
 	if len(productIDs) == 0 {
 		fmt.Println("   ⚠️  No active products found, skipping rack stock backfill")
@@ -1366,17 +1379,16 @@ func ensureSuppliers(ctx context.Context, db *sql.DB, products []ProductInfo, nu
 		defer func() { _ = linkStmt.Close() }()
 
 		for _, p := range products {
-			numLinks := 1 + randIntn(3) // 1-3 suppliers per product
-			if numLinks > len(supplierIDs) {
-				numLinks = len(supplierIDs)
-			}
+			numLinks := min(
+				// 1-3 suppliers per product
+				1+randIntn(3), len(supplierIDs))
 
 			// Shuffle supplier IDs for this product
 			shuffled := make([]int, len(supplierIDs))
 			copy(shuffled, supplierIDs)
 			randShuffle(len(shuffled), func(i, j int) { shuffled[i], shuffled[j] = shuffled[j], shuffled[i] })
 
-			for j := 0; j < numLinks; j++ {
+			for j := range numLinks {
 				supID := shuffled[j]
 				sku := fmt.Sprintf("SKU-P%d-S%d", p.ID, supID)
 				unitCost := int(float64(p.Price) * (0.5 + randFloat64()*0.3)) // 50-80% of product price
@@ -1523,21 +1535,21 @@ func ensurePricingRules(ctx context.Context, db *sql.DB, products []ProductInfo)
 	return nil
 }
 
-func nullableInt(v int) interface{} {
+func nullableInt(v int) any {
 	if v == 0 {
 		return nil
 	}
 	return v
 }
 
-func nullableStr(s string) interface{} {
+func nullableStr(s string) any {
 	if s == "" {
 		return nil
 	}
 	return s
 }
 
-func nullableTextArray(s string) interface{} {
+func nullableTextArray(s string) any {
 	if s == "" {
 		return nil
 	}
@@ -1585,7 +1597,7 @@ func injectProducts(ctx context.Context, db *sql.DB, categoryIDs []int, count in
 	remainingProducts := count % numWorkers
 
 	currentStart := 0
-	for i := 0; i < numWorkers; i++ {
+	for i := range numWorkers {
 		workerCount := productsPerWorker
 		if i < remainingProducts {
 			workerCount++
@@ -1689,15 +1701,14 @@ func injectProducts(ctx context.Context, db *sql.DB, categoryIDs []int, count in
 // isUniqueViolation reports whether err is a PostgreSQL unique-constraint
 // violation (SQLSTATE 23505), e.g. a pre-existing product SKU during re-seed.
 func isUniqueViolation(err error) bool {
-	var pgErr *pq.Error
-	if errors.As(err, &pgErr) {
+	if pgErr, ok := errors.AsType[*pq.Error](err); ok {
 		return pgErr.Code == "23505"
 	}
 	return false
 }
 
 // processProductWorkerJob handles a single worker's portion of product injection
-func processProductWorkerJob(ctx context.Context, db *sql.DB, job productWorkerJob, totalCount, batchSize int) ([]ProductInfo, error) {
+func processProductWorkerJob(ctx context.Context, db *sql.DB, job productWorkerJob, _ int, batchSize int) ([]ProductInfo, error) {
 	products := make([]ProductInfo, 0, job.endProduct-job.startProduct)
 
 	// Prepare batch insert
@@ -1886,7 +1897,7 @@ func runStockUpdater(ctx context.Context, db *sql.DB) chan<- stockUpdateMsg {
 			// Build multi-row INSERT ... ON CONFLICT to reduce round-trips
 			var sb strings.Builder
 			sb.WriteString(`INSERT INTO product_stock (product_id, quantity, updated_at) VALUES `)
-			args := make([]interface{}, 0, len(totals)*2)
+			args := make([]any, 0, len(totals)*2)
 			i := 1
 			for productID, qty := range totals {
 				if i > 1 {
@@ -2269,7 +2280,7 @@ func processWorkerJob(ctx context.Context, db *sql.DB, job workerJob, userIDs []
 
 		salesForDay := 10 + randIntn(11)
 
-		for s := 0; s < salesForDay; s++ {
+		for range salesForDay {
 			invoiceNum := job.startInvoice + invoiceCounter
 			invoice := fmt.Sprintf("INV-%d-%06d", ref.Year(), invoiceNum)
 			invoiceCounter++
@@ -2568,7 +2579,7 @@ func randomTime24Hour(dayDate, ref time.Time) time.Time {
 	// Weighted hour distribution for 24/7 store
 	// Higher weight for typical business hours (09-21), but still allow all hours
 	hourWeights := make([]int, 24)
-	for h := 0; h < 24; h++ {
+	for h := range 24 {
 		switch {
 		case h >= 9 && h < 21:
 			hourWeights[h] = 15 // Peak business hours
@@ -2687,7 +2698,7 @@ func generateProductName(template ProductTemplate) string {
 	}
 }
 
-func generateSKU(category string, index int) string {
+func generateSKU(_ string, index int) string {
 	// Format: SKU-YYYY-NNNNNN where YYYY is current year (Jakarta time)
 	jakartaLoc, err := time.LoadLocation("Asia/Jakarta")
 	if err != nil {
@@ -2697,18 +2708,18 @@ func generateSKU(category string, index int) string {
 	return fmt.Sprintf("SKU-%d-%06d", year, index+1)
 }
 
-func generateBarcode(index int) string {
+func generateBarcode(_ int) string {
 	// Generate valid EAN-13 barcode (13 digits with proper check digit)
 
 	// Generate first 12 random digits
 	digits := make([]int, 12)
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		digits[i] = randIntn(10)
 	}
 
 	// Calculate check digit (EAN-13 algorithm)
 	sum := 0
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		if (i % 2) == 0 {
 			sum += digits[i] * 3 // odd positions (1-based): i=0->pos1, i=2->pos3, etc.
 		} else {
@@ -2718,13 +2729,13 @@ func generateBarcode(index int) string {
 	checkDigit := (10 - (sum % 10)) % 10
 
 	// Build the 13-digit barcode string
-	barcode := ""
+	var barcode strings.Builder
 	for _, d := range digits {
-		barcode += fmt.Sprintf("%d", d)
+		barcode.WriteString(strconv.Itoa(d))
 	}
-	barcode += fmt.Sprintf("%d", checkDigit)
+	barcode.WriteString(strconv.Itoa(checkDigit))
 
-	return barcode
+	return barcode.String()
 }
 
 func generateStockLevel(category string) int {
@@ -2784,7 +2795,7 @@ func selectProductsForSale(products []ProductInfo, count int) []int {
 		return nil
 	}
 	selected := make([]int, 0, count)
-	for i := 0; i < count; i++ {
+	for range count {
 		selectedProduct := products[randIntn(len(products))]
 		selected = append(selected, selectedProduct.ID)
 	}
@@ -2825,6 +2836,9 @@ func getIDs(ctx context.Context, db *sql.DB, table string) []int {
 			continue
 		}
 		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("failed to iterate %s ids: %v", table, err)
 	}
 	return ids
 }
@@ -2881,7 +2895,7 @@ func ensureCashierUsers(ctx context.Context, db *sql.DB, minCashiers, maxCashier
 	var storeID sql.NullInt64
 	_ = db.QueryRowContext(ctx, `SELECT id FROM stores WHERE is_active = true ORDER BY id LIMIT 1`).Scan(&storeID)
 
-	for i := 0; i < needed; i++ {
+	for i := range needed {
 		idx := current + i + 1
 		username := fmt.Sprintf("cashier_dummy_%03d", idx)
 		email := fmt.Sprintf("cashier.dummy.%03d@retail-pos.local", idx)
@@ -3137,7 +3151,7 @@ type auditLogRow struct {
 }
 
 // generateAuditLogs creates audit log entries matching the seeded data
-func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []int, startDate, endDate time.Time) error {
+func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []int, _ time.Time, endDate time.Time) error {
 	if len(userIDs) == 0 {
 		return nil
 	}
@@ -3256,6 +3270,10 @@ func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []i
 				productIDs = append(productIDs, pid)
 			}
 		}
+		if err := prodRows.Err(); err != nil {
+			_ = prodRows.Close()
+			return fmt.Errorf("iterate products: %w", err)
+		}
 		_ = prodRows.Close()
 	}
 	for i := 0; i < len(productIDs); i += 100 {
@@ -3280,6 +3298,10 @@ func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []i
 			if err := custRows.Scan(&cid); err == nil {
 				customerIDs = append(customerIDs, cid)
 			}
+		}
+		if err := custRows.Err(); err != nil {
+			_ = custRows.Close()
+			return fmt.Errorf("iterate customers: %w", err)
 		}
 		_ = custRows.Close()
 	}
@@ -3318,6 +3340,9 @@ func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []i
 				createdAt:   ct,
 			})
 		}
+		if err := saleRows.Err(); err != nil {
+			return fmt.Errorf("iterate sales: %w", err)
+		}
 	}
 
 	if len(rows) == 0 {
@@ -3328,10 +3353,7 @@ func generateAuditLogs(ctx context.Context, db *sql.DB, userIDs, categoryIDs []i
 	const auditCols = 11
 	batchSize := 100
 	for i := 0; i < len(rows); i += batchSize {
-		end := i + batchSize
-		if end > len(rows) {
-			end = len(rows)
-		}
+		end := min(i+batchSize, len(rows))
 		batch := rows[i:end]
 		var query strings.Builder
 		query.WriteString(`INSERT INTO audit_logs (user_id, role, action, entity_type, entity_id, old_values, new_values, ip_address, user_agent, description, created_at) VALUES `)
@@ -3418,6 +3440,10 @@ func injectPurchaseOrdersAndGRs(ctx context.Context, db *sql.DB, startDate, endD
 			costMap[pc.ProductID] = pc.UnitCost
 		}
 	}
+	if err := costRows.Err(); err != nil {
+		_ = costRows.Close()
+		return fmt.Errorf("iterate product costs: %w", err)
+	}
 	_ = costRows.Close()
 
 	// Fallback cost: 65% of product price if no supplier link
@@ -3428,18 +3454,10 @@ func injectPurchaseOrdersAndGRs(ctx context.Context, db *sql.DB, startDate, endD
 	}
 
 	// Number of POs: roughly 1 per 25 products, capped
-	numPOs := len(products) / 25
-	if numPOs < 5 {
-		numPOs = 5
-	}
-	if numPOs > 200 {
-		numPOs = 200
-	}
+	numPOs := max(len(products)/25, 5)
+	numPOs = min(numPOs, 200)
 
-	totalDays := int(endDate.Sub(startDate).Hours()/24) + 1
-	if totalDays < 1 {
-		totalDays = 1
-	}
+	totalDays := max(int(endDate.Sub(startDate).Hours()/24)+1, 1)
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -3469,10 +3487,8 @@ func injectPurchaseOrdersAndGRs(ctx context.Context, db *sql.DB, startDate, endD
 	errCh := make(chan error, 4)
 
 	var wg sync.WaitGroup
-	for w := 0; w < 4; w++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 4 {
+		wg.Go(func() {
 			for job := range jobs {
 				poRes, err := func() (poResult, error) {
 					// Pick random values for this PO
@@ -3670,7 +3686,7 @@ func injectPurchaseOrdersAndGRs(ctx context.Context, db *sql.DB, startDate, endD
 				}
 				results <- poRes
 			}
-		}()
+		})
 	}
 
 	go func() {
@@ -3811,17 +3827,11 @@ func injectPurchaseOrdersAndGRs(ctx context.Context, db *sql.DB, startDate, endD
 			if !fullReceipt {
 				// Partial receipt: 30-95% of ordered qty
 				factor := 0.30 + randFloat64()*0.65
-				qtyGood = int(float64(item.qtyOrdered) * factor)
-				if qtyGood < 1 {
-					qtyGood = 1
-				}
+				qtyGood = max(int(float64(item.qtyOrdered)*factor), 1)
 			}
 			if randIntn(100) < 5 && qtyGood >= 2 {
 				// 5% chance of damaged goods (only when qtyGood >= 2 to avoid Intn(0))
-				qtyDamaged = 1 + randIntn(qtyGood/2)
-				if qtyDamaged > qtyGood {
-					qtyDamaged = qtyGood
-				}
+				qtyDamaged = min(1+randIntn(qtyGood/2), qtyGood)
 				qtyGood -= qtyDamaged
 			}
 			if qtyGood < 0 {
@@ -3921,7 +3931,7 @@ var (
 	}
 )
 
-func injectCustomers(ctx context.Context, db *sql.DB, startDate, endDate time.Time) error {
+func injectCustomers(ctx context.Context, db *sql.DB, startDate time.Time, _ time.Time) error {
 	numCustomers := 50 + randIntn(51) // 50-100
 	fmt.Printf("   🎲 Generating %d customers\n", numCustomers)
 
@@ -3944,6 +3954,10 @@ func injectCustomers(ctx context.Context, db *sql.DB, startDate, endDate time.Ti
 			if err := rows.Scan(&id, &gname); err == nil {
 				groupIDs[gname] = id
 			}
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("iterate customer groups: %w", err)
 		}
 		_ = rows.Close()
 	}
@@ -4007,7 +4021,7 @@ func injectCustomers(ctx context.Context, db *sql.DB, startDate, endDate time.Ti
 		"Alergi seafood", "Request packaging khusus", "Catatan: antar ke dapur",
 	}
 
-	for i := 0; i < numCustomers; i++ {
+	for range numCustomers {
 		first := customerFirstNames[randIntn(len(customerFirstNames))]
 		last := customerLastNames[randIntn(len(customerLastNames))]
 		name := fmt.Sprintf("%s %s", first, last)

@@ -14,10 +14,10 @@ type stubAdapter struct {
 }
 
 func (a *stubAdapter) ModuleName() string { return a.module }
-func (a *stubAdapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *stubAdapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
-func (a *stubAdapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, _ map[string]interface{}) (interface{}, error) {
+func (a *stubAdapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, _ map[string]any) (any, error) {
 	return nil, nil
 }
 func (a *stubAdapter) Repository() importexportshared.RepositoryActions { return nil }

@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"net/http"
+	"slices"
 	"strings"
 
 	"retail-pos-system/internal/permissions"
@@ -12,7 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func setCtxValue(ctx context.Context, key, val interface{}) context.Context {
+func setCtxValue(ctx context.Context, key, val any) context.Context {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -206,12 +207,7 @@ func extractToken(c *gin.Context) string {
 }
 
 func hasPermission(userPerms []string, requiredPerm permissions.Code) bool {
-	for _, perm := range userPerms {
-		if perm == string(requiredPerm) {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(userPerms, string(requiredPerm))
 }
 
 func GetUserID(c *gin.Context) int {

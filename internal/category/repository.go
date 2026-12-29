@@ -117,7 +117,7 @@ func (r *Repository) GetCategoryIDsByNames(ctx context.Context, names []string) 
 func (r *Repository) GetAllCategories(ctx context.Context, limit, offset int, search string) ([]Category, int, error) {
 	// COUNT query
 	countQuery := `SELECT COUNT(*) FROM categories WHERE 1=1`
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 	if search != "" {
 		countQuery += fmt.Sprintf(" AND (name ILIKE $%d OR slug ILIKE $%d)", argIdx, argIdx)
@@ -134,7 +134,7 @@ func (r *Repository) GetAllCategories(ctx context.Context, limit, offset int, se
 			  c.created_at, COALESCE(c.updated_at, c.created_at)
 			  FROM categories c
 			  WHERE 1=1`
-	args2 := []interface{}{}
+	args2 := []any{}
 	argIdx2 := 1
 	if search != "" {
 		query += fmt.Sprintf(" AND (c.name ILIKE $%d OR c.slug ILIKE $%d)", argIdx2, argIdx2)
@@ -351,7 +351,7 @@ func (r *Repository) BulkUpsertCategories(ctx context.Context, records []ImportR
 	}
 
 	valueStrings := make([]string, 0, len(records))
-	valueArgs := make([]interface{}, 0, len(records)*4)
+	valueArgs := make([]any, 0, len(records)*4)
 	for _, rec := range records {
 		if rec.Name == "" {
 			result.AddError(rec.Row, "Name is required")

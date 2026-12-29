@@ -69,7 +69,7 @@ func (h *Handler) CreateSession(c *gin.Context) {
 		return
 	}
 	h.writeAudit(c, "create", session.ID, fmt.Sprintf("Created stock opname session %s", session.SessionNumber),
-		map[string]interface{}{"scope_type": session.ScopeType, "scope_id": session.ScopeID, "blind_count": session.BlindCount})
+		map[string]any{"scope_type": session.ScopeType, "scope_id": session.ScopeID, "blind_count": session.BlindCount})
 	c.JSON(http.StatusCreated, gin.H{"data": session})
 }
 
@@ -143,7 +143,7 @@ func (h *Handler) AssignCounter(c *gin.Context) {
 		return
 	}
 	h.writeAudit(c, "assign", id, fmt.Sprintf("Assigned user #%d as %s on session #%d", req.UserID, req.Role, id),
-		map[string]interface{}{"user_id": req.UserID, "role": req.Role})
+		map[string]any{"user_id": req.UserID, "role": req.Role})
 	c.JSON(http.StatusCreated, gin.H{"status": "ok"})
 }
 
@@ -182,7 +182,7 @@ func (h *Handler) ReassignCounter(c *gin.Context) {
 		return
 	}
 	h.writeAudit(c, "assign", id, fmt.Sprintf("Reassigned assignment #%d on session #%d to %s", assignmentID, id, req.Role),
-		map[string]interface{}{"assignment_id": assignmentID, "role": req.Role})
+		map[string]any{"assignment_id": assignmentID, "role": req.Role})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -203,7 +203,7 @@ func (h *Handler) SaveCount(c *gin.Context) {
 		return
 	}
 	h.writeAudit(c, "count", itemID, fmt.Sprintf("Saved count for item #%d: %.2f", itemID, req.PhysicalQty),
-		map[string]interface{}{"item_id": itemID, "physical_qty": req.PhysicalQty, "remarks": req.Remarks})
+		map[string]any{"item_id": itemID, "physical_qty": req.PhysicalQty, "remarks": req.Remarks})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -267,7 +267,7 @@ func (h *Handler) OpenSession(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	h.writeAudit(c, "open", id, fmt.Sprintf("Opened stock opname session #%d", id), map[string]interface{}{"comment": req.Comment})
+	h.writeAudit(c, "open", id, fmt.Sprintf("Opened stock opname session #%d", id), map[string]any{"comment": req.Comment})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -287,7 +287,7 @@ func (h *Handler) VerifySession(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	h.writeAudit(c, "verify", id, fmt.Sprintf("Verified stock opname session #%d", id), map[string]interface{}{"comment": req.Comment})
+	h.writeAudit(c, "verify", id, fmt.Sprintf("Verified stock opname session #%d", id), map[string]any{"comment": req.Comment})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -309,7 +309,7 @@ func (h *Handler) PostAdjustment(c *gin.Context) {
 		return
 	}
 	h.writeAudit(c, "post", id, fmt.Sprintf("Posted adjustment %s for session #%d", adjustment.AdjustmentNumber, id),
-		map[string]interface{}{"adjustment_number": adjustment.AdjustmentNumber, "notes": req.Notes})
+		map[string]any{"adjustment_number": adjustment.AdjustmentNumber, "notes": req.Notes})
 	c.JSON(http.StatusOK, gin.H{"data": adjustment})
 }
 
@@ -372,7 +372,7 @@ func (h *Handler) RejectSession(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	h.writeAudit(c, "reject", id, fmt.Sprintf("Rejected stock opname session #%d", id), map[string]interface{}{"comment": req.Comment})
+	h.writeAudit(c, "reject", id, fmt.Sprintf("Rejected stock opname session #%d", id), map[string]any{"comment": req.Comment})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -392,7 +392,7 @@ func (h *Handler) RequestRecount(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	h.writeAudit(c, "recount", id, fmt.Sprintf("Requested recount for stock opname session #%d", id), map[string]interface{}{"comment": req.Comment})
+	h.writeAudit(c, "recount", id, fmt.Sprintf("Requested recount for stock opname session #%d", id), map[string]any{"comment": req.Comment})
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
@@ -475,7 +475,7 @@ func (h *Handler) ExportReport(c *gin.Context) {
 
 // --- helpers ---
 
-func (h *Handler) writeAudit(c *gin.Context, action string, entityID int, description string, extra map[string]interface{}) {
+func (h *Handler) writeAudit(c *gin.Context, action string, entityID int, description string, extra map[string]any) {
 	if h.auditSvc == nil {
 		return
 	}

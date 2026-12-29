@@ -347,9 +347,9 @@ func (r *Repository) InsertSessionItems(ctx context.Context, tx pgx.Tx, sessionI
 	if len(items) == 0 {
 		return nil
 	}
-	rows := make([][]interface{}, len(items))
+	rows := make([][]any, len(items))
 	for i, it := range items {
-		rows[i] = []interface{}{
+		rows[i] = []any{
 			sessionID, it.ProductID, it.OpeningQty, it.ProductName, it.SKU, it.Barcode, it.UOMName,
 		}
 	}
@@ -503,7 +503,7 @@ func (r *Repository) getItems(ctx context.Context, q queryer, sessionID int) ([]
 
 func (r *Repository) ListSessions(ctx context.Context, limit, offset int, status, search string, storeID *int) ([]Session, int, error) {
 	var where []string
-	var args []interface{}
+	var args []any
 	if status != "" {
 		args = append(args, status)
 		where = append(where, fmt.Sprintf("status = $%d", len(args)))
@@ -1068,14 +1068,11 @@ func (r *Repository) UpdateItemAdjustments(ctx context.Context, tx pgx.Tx, updat
 	}
 	const maxBatchSize = 1000
 	for start := 0; start < len(updates); start += maxBatchSize {
-		end := start + maxBatchSize
-		if end > len(updates) {
-			end = len(updates)
-		}
+		end := min(start+maxBatchSize, len(updates))
 		chunk := updates[start:end]
 
 		valueStrings := make([]string, 0, len(chunk))
-		valueArgs := make([]interface{}, 0, len(chunk)*5)
+		valueArgs := make([]any, 0, len(chunk)*5)
 		for i, u := range chunk {
 			valueStrings = append(valueStrings, fmt.Sprintf("($%d::int,$%d::numeric,$%d::numeric,$%d::numeric,$%d::text)",
 				i*5+1, i*5+2, i*5+3, i*5+4, i*5+5))

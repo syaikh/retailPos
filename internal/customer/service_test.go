@@ -34,7 +34,7 @@ func TestCustomerService_ReadOperations(t *testing.T) {
 	c := &Customer{
 		Name:     "Service Read Test",
 		Phone:    &phone,
-		Email:    ptr("test@example.com"),
+		Email:    new("test@example.com"),
 		IsActive: true,
 	}
 	require.NoError(t, svc.CreateCustomer(ctx, c, nil))
@@ -67,8 +67,8 @@ func TestCustomerService_BulkOperations(t *testing.T) {
 
 	phone1 := "087777777775"
 	phone2 := "087777777776"
-	c1 := &Customer{Name: "Svc Bulk 1", Phone: &phone1, Email: ptr("test@example.com"), IsActive: true}
-	c2 := &Customer{Name: "Svc Bulk 2", Phone: &phone2, Email: ptr("test@example.com"), IsActive: true}
+	c1 := &Customer{Name: "Svc Bulk 1", Phone: &phone1, Email: new("test@example.com"), IsActive: true}
+	c2 := &Customer{Name: "Svc Bulk 2", Phone: &phone2, Email: new("test@example.com"), IsActive: true}
 	require.NoError(t, svc.CreateCustomer(ctx, c1, nil))
 	require.NoError(t, svc.CreateCustomer(ctx, c2, nil))
 
@@ -84,7 +84,7 @@ func TestCustomerService_BulkOperations(t *testing.T) {
 
 	t.Run("BulkDeleteCustomers", func(t *testing.T) {
 		phone3 := "087777777777"
-		c3 := &Customer{Name: "Svc Bulk 3", Phone: &phone3, Email: ptr("test@example.com"), IsActive: true}
+		c3 := &Customer{Name: "Svc Bulk 3", Phone: &phone3, Email: new("test@example.com"), IsActive: true}
 		require.NoError(t, svc.CreateCustomer(ctx, c3, nil))
 
 		err := svc.BulkDeleteCustomers(ctx, []int{c3.ID}, nil)

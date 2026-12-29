@@ -137,14 +137,8 @@ func (s *Service) GetReturnable(ctx context.Context, actor Actor, storeID *int, 
 		items := make([]ReturnableItem, 0, len(sale.Items))
 		openLines := 0
 		for _, it := range sale.Items {
-			returnedQty := returned[it.ID]
-			if returnedQty < 0 {
-				returnedQty = 0
-			}
-			returnable := it.Quantity - returnedQty
-			if returnable < 0 {
-				returnable = 0
-			}
+			returnedQty := max(returned[it.ID], 0)
+			returnable := max(it.Quantity-returnedQty, 0)
 			// Stock only matters for a line that can still be returned.
 			stock := 0
 			if returnable > 0 {

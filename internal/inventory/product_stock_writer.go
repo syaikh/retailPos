@@ -60,9 +60,9 @@ func (w StockWriter) SetStoreStockBatch(ctx context.Context, tx pgx.Tx, items []
 		return nil
 	}
 	values := make([]string, 0, len(items))
-	args := make([]interface{}, 0, len(items)*3)
+	args := make([]any, 0, len(items)*3)
 	for _, item := range items {
-		var storeID interface{}
+		var storeID any
 		if item.StoreID != nil {
 			storeID = *item.StoreID
 		}

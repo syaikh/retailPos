@@ -395,7 +395,7 @@ func (s *service) ParkSale(ctx context.Context, sale *Sale, items []Item, recall
 	// their own recalled sale (owner-scoped); managers/elevated may cancel any
 	// within their store, mirroring RecallSale/CancelParkedSale (P2-6 D4).
 	if recalledSaleID != nil {
-		args := []interface{}{*recalledSaleID}
+		args := []any{*recalledSaleID}
 		query := `
 			UPDATE sales SET status = 'cancelled', updated_at = NOW()
 			WHERE id = $1 AND status = 'recalled'
@@ -493,7 +493,7 @@ func (s *service) CreateSaleWithParkedSaleTx(ctx context.Context, tx pgx.Tx, sal
 	}
 
 	var parkedStatus string
-	args := []interface{}{*parkedSaleID}
+	args := []any{*parkedSaleID}
 	lockQuery := `SELECT status FROM sales WHERE id = $1 AND status = 'recalled'`
 	if storeID := caller.storeScope(); storeID != nil {
 		args = append(args, *storeID)

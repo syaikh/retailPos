@@ -16,21 +16,21 @@ type capturingEventBus struct {
 	mu        sync.Mutex
 	published []struct {
 		topic string
-		event interface{}
+		event any
 	}
 }
 
-func (b *capturingEventBus) Publish(_ context.Context, topic string, event interface{}) error {
+func (b *capturingEventBus) Publish(_ context.Context, topic string, event any) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.published = append(b.published, struct {
 		topic string
-		event interface{}
+		event any
 	}{topic: topic, event: event})
 	return nil
 }
 
-func (b *capturingEventBus) PublishCritical(ctx context.Context, topic string, event interface{}) error {
+func (b *capturingEventBus) PublishCritical(ctx context.Context, topic string, event any) error {
 	return b.Publish(ctx, topic, event)
 }
 

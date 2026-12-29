@@ -51,20 +51,20 @@ var testSchema = schema.ModuleSchema{
 }
 
 type mockTestRepo struct {
-	exportData []map[string]interface{}
+	exportData []map[string]any
 }
 
-func (m *mockTestRepo) Insert(_ context.Context, entities []interface{}) (int, error) {
+func (m *mockTestRepo) Insert(_ context.Context, entities []any) (int, error) {
 	return len(entities), nil
 }
 
-func (m *mockTestRepo) Update(_ context.Context, entities []interface{}) (int, error) {
+func (m *mockTestRepo) Update(_ context.Context, entities []any) (int, error) {
 	return len(entities), nil
 }
 
-func (m *mockTestRepo) ExportData(_ context.Context, _ schema.ModuleSchema) ([]map[string]interface{}, error) {
+func (m *mockTestRepo) ExportData(_ context.Context, _ schema.ModuleSchema) ([]map[string]any, error) {
 	if m.exportData == nil {
-		return []map[string]interface{}{}, nil
+		return []map[string]any{}, nil
 	}
 	return m.exportData, nil
 }
@@ -79,11 +79,11 @@ type mockTestAdapter struct {
 
 func (m *mockTestAdapter) ModuleName() string { return "categories" }
 
-func (m *mockTestAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (m *mockTestAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (m *mockTestAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (m *mockTestAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]any) (any, error) {
 	return row, nil
 }
 
@@ -133,7 +133,7 @@ func TestHandler_ListModules(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	var resp []map[string]interface{}
+	var resp []map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	require.Len(t, resp, 1)
@@ -180,7 +180,7 @@ func TestHandler_Preview(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 
-	var result map[string]interface{}
+	var result map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &result)
 	require.NoError(t, err)
 	assert.Equal(t, "categories", result["module"])
@@ -243,7 +243,7 @@ func TestHandler_Preview_LimitReached(t *testing.T) {
 
 	assert.Equal(t, http.StatusTooManyRequests, w.Code)
 
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Contains(t, resp["error"], "preview limit reached")
 }
@@ -264,7 +264,7 @@ func TestHandler_Confirm(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	require.Equal(t, http.StatusOK, w.Code)
-	var previewResp map[string]interface{}
+	var previewResp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &previewResp))
 	token, ok := previewResp["token"].(string)
 	require.True(t, ok, "preview should return a token")
@@ -275,7 +275,7 @@ func TestHandler_Confirm(t *testing.T) {
 	r.ServeHTTP(w2, req2)
 
 	assert.Equal(t, http.StatusOK, w2.Code)
-	var result map[string]interface{}
+	var result map[string]any
 	err := json.Unmarshal(w2.Body.Bytes(), &result)
 	require.NoError(t, err)
 	jobID := int64(result["job_id"].(float64))
@@ -283,7 +283,7 @@ func TestHandler_Confirm(t *testing.T) {
 
 	ctx := context.Background()
 	var p *progress.Progress
-	for i := 0; i < 50; i++ {
+	for range 50 {
 		p, err = progEng.GetProgress(ctx, jobID)
 		require.NoError(t, err)
 		if p.Status != progress.StatusImporting {
@@ -330,7 +330,7 @@ func TestHandler_GetProgress(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var p map[string]interface{}
+	var p map[string]any
 	err = json.Unmarshal(w.Body.Bytes(), &p)
 	require.NoError(t, err)
 	assert.Equal(t, float64(jobID), p["job_id"])
@@ -371,7 +371,7 @@ func TestHandler_CancelImport(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var result map[string]interface{}
+	var result map[string]any
 	err = json.Unmarshal(w.Body.Bytes(), &result)
 	require.NoError(t, err)
 	assert.Equal(t, "cancellation requested", result["status"])
@@ -511,7 +511,7 @@ func TestHandler_ListImportHistory_StoreScoped(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp []map[string]interface{}
+	var resp []map[string]any
 	err = json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	assert.Len(t, resp, 2)
@@ -554,7 +554,7 @@ func TestHandler_ExportCSV(t *testing.T) {
 		adapterReg := importexport.NewAdapterRegistry()
 		_ = adapterReg.Register(&mockTestAdapter{
 			repo: &mockTestRepo{
-				exportData: []map[string]interface{}{
+				exportData: []map[string]any{
 					{"Code": "A1", "Name": "Widget"},
 					{"Code": "A2", "Name": "Gadget"},
 				},
@@ -608,7 +608,7 @@ func TestHandler_ExportXLSX(t *testing.T) {
 		adapterReg := importexport.NewAdapterRegistry()
 		_ = adapterReg.Register(&mockTestAdapter{
 			repo: &mockTestRepo{
-				exportData: []map[string]interface{}{
+				exportData: []map[string]any{
 					{"Code": "A1", "Name": "Widget"},
 				},
 			},
@@ -901,7 +901,7 @@ func TestHandler_ListImportHistory(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var jobs []map[string]interface{}
+	var jobs []map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &jobs)
 	require.NoError(t, err)
 	assert.Len(t, jobs, 2)
@@ -1050,7 +1050,7 @@ type failingExportRepo struct {
 	mockTestRepo
 }
 
-func (m *failingExportRepo) ExportData(_ context.Context, _ schema.ModuleSchema) ([]map[string]interface{}, error) {
+func (m *failingExportRepo) ExportData(_ context.Context, _ schema.ModuleSchema) ([]map[string]any, error) {
 	return nil, fmt.Errorf("export data failed")
 }
 
@@ -1059,10 +1059,10 @@ type failingLoadAdapter struct {
 }
 
 func (m *failingLoadAdapter) ModuleName() string { return "categories" }
-func (m *failingLoadAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (m *failingLoadAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
-func (m *failingLoadAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (m *failingLoadAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]any) (any, error) {
 	return row, nil
 }
 func (m *failingLoadAdapter) Repository() importexportshared.RepositoryActions {
@@ -1074,10 +1074,10 @@ type failingExportAdapter struct {
 }
 
 func (m *failingExportAdapter) ModuleName() string { return "categories" }
-func (m *failingExportAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (m *failingExportAdapter) ValidateBusiness(_ context.Context, _ schema.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
-func (m *failingExportAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (m *failingExportAdapter) MapToEntity(_ context.Context, _ schema.ModuleSchema, row map[string]any) (any, error) {
 	return row, nil
 }
 func (m *failingExportAdapter) Repository() importexportshared.RepositoryActions {
@@ -1298,8 +1298,8 @@ func TestHandler_GetImportDetail_DBError(t *testing.T) {
 
 func TestHandler_GetImportDetail_Success(t *testing.T) {
 	snap := &history.SnapshotData{
-		RowsData:       []map[string]interface{}{{"Code": "A1", "Name": "Widget"}},
-		SchemaSnapshot: map[string]interface{}{"module_name": "categories"},
+		RowsData:       []map[string]any{{"Code": "A1", "Name": "Widget"}},
+		SchemaSnapshot: map[string]any{"module_name": "categories"},
 	}
 	r, progEng := setupHandlerWithHistory(&mockHistoryStore{snapshot: snap})
 	ctx := context.Background()
@@ -1310,7 +1310,7 @@ func TestHandler_GetImportDetail_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	assert.NotNil(t, resp["snapshot"])
@@ -1348,7 +1348,7 @@ func TestHandler_GetImportRows_DBError(t *testing.T) {
 
 func TestHandler_GetImportRows_Success(t *testing.T) {
 	rows := []history.RowWithErrors{
-		{RowNumber: 1, Status: "created", EntityID: intPtr(10)},
+		{RowNumber: 1, Status: "created", EntityID: new(10)},
 		{RowNumber: 2, Status: "skipped"},
 	}
 	r, progEng := setupHandlerWithHistory(&mockHistoryStore{rows: rows})
@@ -1360,14 +1360,12 @@ func TestHandler_GetImportRows_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
-	rowList := resp["rows"].([]interface{})
+	rowList := resp["rows"].([]any)
 	assert.Len(t, rowList, 2)
 }
-
-func intPtr(v int) *int { return &v }
 
 func TestHandler_GetImportRows_NotFoundSubstring(t *testing.T) {
 	r, progEng := setupHandlerWithHistory(&mockHistoryStore{

@@ -69,13 +69,13 @@ func TestCGAdapter_parseBool(t *testing.T) {
 func TestCGAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":        1,
 				"Name":        "VIP",
 				"Description": "VIP customers",
@@ -92,7 +92,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name only with isActive false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     2,
 				"Name":     "Inactive",
 				"IsActive": "false",
@@ -105,7 +105,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 3,
 				"Name": "",
 			},
@@ -113,14 +113,14 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "name key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 4,
 			},
 			wantErr: true,
 		},
 		{
 			name: "isActive defaults to true when absent",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row": 5,
 				"Name": "AutoActive",
 			},
@@ -132,7 +132,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive yes",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     6,
 				"Name":     "YesGroup",
 				"IsActive": "YES",
@@ -145,7 +145,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive numeric 1",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     7,
 				"Name":     "NumericGroup",
 				"IsActive": "1",
@@ -158,7 +158,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "isActive random string defaults false",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":     8,
 				"Name":     "RandomGroup",
 				"IsActive": "maybe",
@@ -171,7 +171,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"Name": "NoRow",
 			},
 			want: ImportRow{
@@ -182,7 +182,7 @@ func TestCGAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "with color",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  9,
 				"Name":  "ColoredGroup",
 				"Color": "#ABCDEF",
@@ -234,7 +234,7 @@ func TestCGAdapter_ReposAdapter_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	inserted, err := ra.Insert(context.Background(), []interface{}{
+	inserted, err := ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "New CG", Description: "new", IsActive: true},
 	})
 	require.NoError(t, err)
@@ -258,7 +258,7 @@ func TestCGAdapter_ReposAdapter_Insert_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Insert(context.Background(), []interface{}{
+	_, err = ra.Insert(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Valid", IsActive: true},
 		ImportRow{Row: 2, Name: "", IsActive: true},
 	})
@@ -282,7 +282,7 @@ func TestCGAdapter_ReposAdapter_Update(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	updated, err := ra.Update(context.Background(), []interface{}{
+	updated, err := ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Existing CG", Description: "updated", IsActive: false},
 	})
 	require.NoError(t, err)
@@ -310,7 +310,7 @@ func TestCGAdapter_ReposAdapter_Update_Errors(t *testing.T) {
 	a := NewAdapter(repo)
 	ra := a.Repository()
 
-	_, err = ra.Update(context.Background(), []interface{}{
+	_, err = ra.Update(context.Background(), []any{
 		ImportRow{Row: 1, Name: "Valid", Description: "upd", IsActive: true},
 		ImportRow{Row: 2, Name: "Valid2", Description: "upd2", IsActive: false},
 	})

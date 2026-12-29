@@ -52,11 +52,11 @@ func TestAuditRepository_CreateAndGet(t *testing.T) {
 			Role:       "manager",
 			Action:     "test_action_create_full",
 			EntityType: "product",
-			EntityID:   intPtr(123),
+			EntityID:   new(123),
 			IPAddress:  "192.168.1.1",
 			UserAgent:  "GoTest/1.0",
-			OldValues:  map[string]interface{}{"name": "old_name", "price": 1000},
-			NewValues:  map[string]interface{}{"name": "new_name", "price": 2000},
+			OldValues:  map[string]any{"name": "old_name", "price": 1000},
+			NewValues:  map[string]any{"name": "new_name", "price": 2000},
 		}
 		err := repo.CreateAuditLog(ctx, al)
 		require.NoError(t, err)
@@ -130,7 +130,7 @@ func TestAuditRepository_CreateAndGet(t *testing.T) {
 	})
 
 	t.Run("GetAuditLogs filtered by entityID", func(t *testing.T) {
-		logs, total, _, err := repo.GetAuditLogs(ctx, 10, 0, nil, nil, "", "", "product", intPtr(123), nil, nil, nil)
+		logs, total, _, err := repo.GetAuditLogs(ctx, 10, 0, nil, nil, "", "", "product", new(123), nil, nil, nil)
 		require.NoError(t, err)
 		assert.Equal(t, 1, total)
 		require.Len(t, logs, 1)
@@ -192,7 +192,7 @@ func TestAuditRepository_StoreAttribution(t *testing.T) {
 			Role:       "manager",
 			Action:     "test_action_store_attr",
 			EntityType: "product",
-			EntityID:   intPtr(321),
+			EntityID:   new(321),
 		}
 		err := repo.CreateAuditLog(ctx, al)
 		require.NoError(t, err)
@@ -382,7 +382,7 @@ func TestAuditRepository_GetAuditLogs_KeysetCursor(t *testing.T) {
 	ctx := context.Background()
 
 	action := "keyset_cursor_test_" + time.Now().Format("0102150405.000000")
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		al := &Log{
 			Role:       "manager",
 			Action:     action,
@@ -445,10 +445,6 @@ func TestAuditRepository_GetAuditLogByID_CreatedAtJakartaTimezone(t *testing.T) 
 
 	jakartaFormat := regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$`)
 	assert.Regexp(t, jakartaFormat, createdAt, "CreatedAt should be in Jakarta timezone format (YYYY-MM-DDTHH:MM:SS+07:00)")
-}
-
-func intPtr(i int) *int {
-	return &i
 }
 
 func TestAuditRepository_CreateAuditLog_DanglingUserFallback(t *testing.T) {

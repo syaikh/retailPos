@@ -180,7 +180,7 @@ func TestMockHandler_ListUsers(t *testing.T) {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("GET", "/admin/users", nil))
 		assert.Equal(t, http.StatusOK, w.Code)
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, float64(1), resp["total"])
 	})
@@ -702,7 +702,7 @@ func TestMockHandler_GetSubordinates(t *testing.T) {
 		svc := &mockUserService{
 			getSubordinatesFn: func(ctx context.Context, managerID int, _ *int) ([]User, error) {
 				assert.Equal(t, 1, managerID)
-				return []User{{ID: 2, Username: "staff1", ReportsToID: intPtr(1)}}, nil
+				return []User{{ID: 2, Username: "staff1", ReportsToID: new(1)}}, nil
 			},
 		}
 		r := setupMockUserRouter(svc)
@@ -783,7 +783,7 @@ func TestMockHandler_GetOrgChart(t *testing.T) {
 			getOrgChartFn: func(ctx context.Context, _ *int) ([]User, error) {
 				return []User{
 					{ID: 1, Username: "superadmin"},
-					{ID: 2, Username: "manager1", ReportsToID: intPtr(1)},
+					{ID: 2, Username: "manager1", ReportsToID: new(1)},
 				}, nil
 			},
 		}
@@ -855,9 +855,9 @@ func TestMockHandler_CreateUser_MustChangePassword(t *testing.T) {
 		r.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusCreated, w.Code)
 
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		data, ok := resp["data"].(map[string]interface{})
+		data, ok := resp["data"].(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, true, data["must_change_password"], "the response must echo the flag to the caller")
 	})
@@ -884,9 +884,9 @@ func TestMockHandler_CreateUser_MustChangePassword(t *testing.T) {
 		r.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusCreated, w.Code)
 
-		var resp map[string]interface{}
+		var resp map[string]any
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		data, ok := resp["data"].(map[string]interface{})
+		data, ok := resp["data"].(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, false, data["must_change_password"])
 	})
@@ -946,10 +946,6 @@ func TestMockHandler_UpdateUser_WithReportsTo(t *testing.T) {
 		r.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusOK, w.Code)
 	})
-}
-
-func intPtr(i int) *int {
-	return &i
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -1048,7 +1044,7 @@ func TestMockHandler_CreateUser_StoreBoundary(t *testing.T) {
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		body := `{"username":"newbie","email":"newbie@test.com","password":"password123","role_id":3,"store_id":2}`
 		w := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/admin/users", strings.NewReader(body))
@@ -1074,7 +1070,7 @@ func TestMockHandler_CreateUser_StoreBoundary(t *testing.T) {
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		body := `{"username":"newbie","email":"newbie@test.com","password":"password123","role_id":3}`
 		w := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/admin/users", strings.NewReader(body))
@@ -1132,8 +1128,8 @@ func TestMockHandler_CreateUser_StoreBoundary(t *testing.T) {
 }
 
 func TestMockHandler_UpdateUser_StoreBoundary(t *testing.T) {
-	storeOneUser := func() *User { return &User{ID: 5, Username: "a_cashier", StoreID: intPtr(1)} }
-	storeTwoUser := func() *User { return &User{ID: 6, Username: "b_cashier", StoreID: intPtr(2)} }
+	storeOneUser := func() *User { return &User{ID: 5, Username: "a_cashier", StoreID: new(1)} }
+	storeTwoUser := func() *User { return &User{ID: 6, Username: "b_cashier", StoreID: new(2)} }
 	globalUser := func() *User { return &User{ID: 7, Username: "hq_admin", StoreID: nil} }
 
 	t.Run("rejects editing a user in another store", func(t *testing.T) {
@@ -1145,7 +1141,7 @@ func TestMockHandler_UpdateUser_StoreBoundary(t *testing.T) {
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		w := httptest.NewRecorder()
 		req := httptest.NewRequest("PUT", "/admin/users/6", strings.NewReader(`{"email":"x@test.com"}`))
 		req.Header.Set("Content-Type", "application/json")
@@ -1163,7 +1159,7 @@ func TestMockHandler_UpdateUser_StoreBoundary(t *testing.T) {
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		w := httptest.NewRecorder()
 		req := httptest.NewRequest("PUT", "/admin/users/5", strings.NewReader(`{"store_id":2}`))
 		req.Header.Set("Content-Type", "application/json")
@@ -1187,7 +1183,7 @@ func TestMockHandler_UpdateUser_StoreBoundary(t *testing.T) {
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 
 		w := httptest.NewRecorder()
 		req := httptest.NewRequest("PUT", "/admin/users/7", strings.NewReader(`{"email":"hq@test.com"}`))
@@ -1213,14 +1209,14 @@ func TestMockHandler_DeleteUser_StoreBoundary(t *testing.T) {
 		deleted := false
 		svc := &mockUserService{
 			getByIDFn: func(ctx context.Context, id int) (*User, error) {
-				return &User{ID: 6, Username: "b_cashier", StoreID: intPtr(2)}, nil
+				return &User{ID: 6, Username: "b_cashier", StoreID: new(2)}, nil
 			},
 			deleteUserFn: func(ctx context.Context, id int) error {
 				deleted = true
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("DELETE", "/admin/users/6", nil))
 		assert.Equal(t, http.StatusForbidden, w.Code)
@@ -1231,14 +1227,14 @@ func TestMockHandler_DeleteUser_StoreBoundary(t *testing.T) {
 		deleted := false
 		svc := &mockUserService{
 			getByIDFn: func(ctx context.Context, id int) (*User, error) {
-				return &User{ID: 5, Username: "a_cashier", StoreID: intPtr(1)}, nil
+				return &User{ID: 5, Username: "a_cashier", StoreID: new(1)}, nil
 			},
 			deleteUserFn: func(ctx context.Context, id int) error {
 				deleted = true
 				return nil
 			},
 		}
-		r := setupStoreScopedUserRouter(svc, intPtr(1))
+		r := setupStoreScopedUserRouter(svc, new(1))
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("DELETE", "/admin/users/5", nil))
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -1250,7 +1246,7 @@ func TestMockHandler_DeleteUser_StoreBoundary(t *testing.T) {
 // owns is passing the claim through. The SQL side is pinned by
 // TestUserRepository_StoreBoundary.
 func TestMockHandler_ReadPaths_PassStoreClaim(t *testing.T) {
-	claim := intPtr(1)
+	claim := new(1)
 
 	t.Run("GetSubordinates", func(t *testing.T) {
 		var got *int

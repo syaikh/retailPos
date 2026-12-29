@@ -271,10 +271,7 @@ func injectConsignment(ctx context.Context, db *sql.DB, startDate, endDate time.
 			if randIntn(100) >= 40 {
 				continue
 			}
-			qty := 1 + randIntn(3)
-			if qty > avail {
-				qty = avail
-			}
+			qty := min(1+randIntn(3), avail)
 			reason := []string{"damaged", "expired", "customer_return"}[randIntn(3)]
 			createdAt := endDate.AddDate(0, 0, -randIntn(5)-1)
 			var prID int
@@ -317,6 +314,10 @@ func injectConsignment(ctx context.Context, db *sql.DB, startDate, endDate time.
 			if err := rows.Scan(&pr.id, &pr.productID, &pr.qty); err == nil {
 				openPRs = append(openPRs, pr)
 			}
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("iterate pending returns: %w", err)
 		}
 		_ = rows.Close()
 		if len(openPRs) == 0 {
@@ -437,6 +438,10 @@ func filterSuppliersWithActiveArrangement(ctx context.Context, db *sql.DB, rows 
 			active[sid] = true
 		}
 	}
+	if err := q.Err(); err != nil {
+		_ = q.Close()
+		return nil, fmt.Errorf("iterate active arrangements: %w", err)
+	}
 	_ = q.Close()
 
 	var out []consignmentSupplierRow
@@ -451,7 +456,7 @@ func filterSuppliersWithActiveArrangement(ctx context.Context, db *sql.DB, rows 
 // assignConsignmentProducts picks a deterministic subset of SKUs supplied by
 // each consignment supplier (preferred links first). SKUs are globally
 // deduped so each product is owned by exactly one consignment supplier.
-func assignConsignmentProducts(ctx context.Context, db *sql.DB, suppliers []consignmentSupplierRow, tx *sql.Tx) ([]consignmentProductAssignment, error) {
+func assignConsignmentProducts(ctx context.Context, _ *sql.DB, suppliers []consignmentSupplierRow, tx *sql.Tx) ([]consignmentProductAssignment, error) {
 	used := map[int]bool{}
 	assignments := make([]consignmentProductAssignment, 0, len(suppliers))
 	for _, s := range suppliers {
@@ -472,6 +477,10 @@ func assignConsignmentProducts(ctx context.Context, db *sql.DB, suppliers []cons
 					ids = append(ids, pid)
 				}
 			}
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("iterate supplier products: %w", err)
 		}
 		_ = rows.Close()
 
@@ -549,10 +558,7 @@ func seedProductStockDelta(ctx context.Context, tx *sql.Tx, productID, delta, us
 	if err != nil && err != sql.ErrNoRows {
 		return fmt.Errorf("lock global stock: %w", err)
 	}
-	newQty := current + delta
-	if newQty < 0 {
-		newQty = 0
-	}
+	newQty := max(current+delta, 0)
 	tag, err := tx.ExecContext(ctx, `
 		UPDATE product_stock SET quantity = $1, updated_at = $2
 		WHERE product_id = $3 AND warehouse_id IS NULL AND store_id IS NULL AND location_id IS NULL`,
@@ -636,10 +642,7 @@ func backfillConsignmentSales(
 		if remaining <= 0 {
 			continue
 		}
-		qty := sr.qty
-		if qty > remaining {
-			qty = remaining
-		}
+		qty := min(sr.qty, remaining)
 		ap := arrangementByProduct[sr.productID]
 		term := productTerm[sr.productID]
 		if _, err := tx.ExecContext(ctx, `

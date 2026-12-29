@@ -38,7 +38,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	a := NewAdapter(repo)
 
 	t.Run("valid row", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "Test Store",
 			"Address":  "123 St",
 			"Phone":    "08123",
@@ -57,7 +57,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing name", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name": "",
 			"_row": 2,
 		}
@@ -67,7 +67,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("name nil", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"_row": 3,
 		}
 		_, err := a.MapToEntity(context.Background(), Schema, row)
@@ -75,7 +75,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active true", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "Active Store",
 			"IsActive": "true",
 			"_row":     4,
@@ -87,7 +87,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active false", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "Inactive Store",
 			"IsActive": "false",
 			"_row":     5,
@@ -99,7 +99,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active 1", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "One Store",
 			"IsActive": "1",
 			"_row":     6,
@@ -111,7 +111,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active 0", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "Zero Store",
 			"IsActive": "0",
 			"_row":     7,
@@ -123,7 +123,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active yes", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name":     "Yes Store",
 			"IsActive": "yes",
 			"_row":     8,
@@ -135,7 +135,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("no IsActive defaults true", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Name": "Default Active",
 			"_row": 9,
 		}
@@ -160,7 +160,7 @@ func TestAdapter_Insert(t *testing.T) {
 	a := NewAdapter(repo)
 	r := a.Repository()
 
-	entities := []interface{}{
+	entities := []any{
 		ImportRow{Row: 1, Name: "Adapter Store 1", Address: "Addr1", Phone: "111", IsActive: true},
 		ImportRow{Row: 2, Name: "Adapter Store 2", Address: "Addr2", Phone: "222", IsActive: false},
 	}
@@ -188,7 +188,7 @@ func TestAdapter_Update_Existing(t *testing.T) {
 	err := repo.Create(context.Background(), existing)
 	require.NoError(t, err)
 
-	entities := []interface{}{
+	entities := []any{
 		ImportRow{Row: 1, Name: "Adapter Update Target", Address: "New Addr", Phone: "999", IsActive: false},
 	}
 	count, err := r.Update(context.Background(), entities)
@@ -208,7 +208,7 @@ func TestAdapter_Update_InsertWhenNotFound(t *testing.T) {
 	a := NewAdapter(repo)
 	r := a.Repository()
 
-	entities := []interface{}{
+	entities := []any{
 		ImportRow{Row: 1, Name: "Adapter Upsert Brand New", Address: "Brand New Addr", Phone: "555", IsActive: true},
 	}
 	count, err := r.Update(context.Background(), entities)

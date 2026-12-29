@@ -45,7 +45,7 @@ func (r *Repository) GetMultiple(ctx context.Context, keys []string) (map[string
 		return make(map[string]string), nil
 	}
 	placeholders := make([]string, len(keys))
-	args := make([]interface{}, len(keys))
+	args := make([]any, len(keys))
 	for i, k := range keys {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = k

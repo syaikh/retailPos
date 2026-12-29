@@ -134,7 +134,7 @@ func TestShiftRepository_OpenShift(t *testing.T) {
 
 		const attempts = 8
 		errs := make(chan error, attempts)
-		for i := 0; i < attempts; i++ {
+		for range attempts {
 			go func() {
 				_, err := repo.OpenShift(context.Background(), userID, nil, 100000)
 				errs <- err
@@ -142,7 +142,7 @@ func TestShiftRepository_OpenShift(t *testing.T) {
 		}
 
 		var success, openShiftErr int
-		for i := 0; i < attempts; i++ {
+		for range attempts {
 			if err := <-errs; err != nil {
 				assert.Contains(t, err.Error(), "already has an open shift")
 				openShiftErr++

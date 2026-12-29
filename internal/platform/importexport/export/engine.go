@@ -26,7 +26,7 @@ const (
 	FormatXLSX Format = "xlsx"
 )
 
-func (e *Engine) Export(w io.Writer, s schema.ModuleSchema, data []map[string]interface{}, format Format) error {
+func (e *Engine) Export(w io.Writer, s schema.ModuleSchema, data []map[string]any, format Format) error {
 	switch format {
 	case FormatCSV:
 		return e.exportCSV(w, s, data)
@@ -37,7 +37,7 @@ func (e *Engine) Export(w io.Writer, s schema.ModuleSchema, data []map[string]in
 	}
 }
 
-func (e *Engine) exportCSV(w io.Writer, s schema.ModuleSchema, data []map[string]interface{}) error {
+func (e *Engine) exportCSV(w io.Writer, s schema.ModuleSchema, data []map[string]any) error {
 	cols := exportableColumns(s)
 
 	_, _ = w.Write([]byte{0xEF, 0xBB, 0xBF})
@@ -66,7 +66,7 @@ func (e *Engine) exportCSV(w io.Writer, s schema.ModuleSchema, data []map[string
 	return writer.Error()
 }
 
-func (e *Engine) exportXLSX(w io.Writer, s schema.ModuleSchema, data []map[string]interface{}) error {
+func (e *Engine) exportXLSX(w io.Writer, s schema.ModuleSchema, data []map[string]any) error {
 	cols := exportableColumns(s)
 
 	wb := excelize.NewFile()
@@ -132,7 +132,7 @@ func exportableColumns(s schema.ModuleSchema) []schema.ColumnSchema {
 	return cols
 }
 
-func formatValue(t schema.ColumnType, v interface{}) string {
+func formatValue(t schema.ColumnType, v any) string {
 	if v == nil {
 		return ""
 	}

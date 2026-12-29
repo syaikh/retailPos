@@ -159,7 +159,7 @@ func doRequest(r *gin.Engine, method, path, body string) *httptest.ResponseRecor
 	return w
 }
 
-func decodeJSONBody(t *testing.T, w *httptest.ResponseRecorder, dst interface{}) {
+func decodeJSONBody(t *testing.T, w *httptest.ResponseRecorder, dst any) {
 	t.Helper()
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), dst), "unexpected response body: %s", w.Body.String())
 }
@@ -514,7 +514,7 @@ func TestGetReturnableHandler_IneligibilityReasons(t *testing.T) {
 		f := seedReturnScenario(t)
 		// The seeded sale belongs to store 1; the caller scopes to store 2.
 		r, _, _, _ := setupReturnRoutes(t, f, nil, "500000",
-			&returnAuth{userID: f.userID, storeID: ptrInt(2)})
+			&returnAuth{userID: f.userID, storeID: new(2)})
 
 		w := doRequest(r, http.MethodGet, fmt.Sprintf("/sales/%d/returnable", f.saleID), "")
 		assert.Equal(t, http.StatusNotFound, w.Code)
@@ -629,7 +629,7 @@ func TestProcessReturnHandler_SaleAndScopeErrors(t *testing.T) {
 		f := seedReturnScenario(t)
 		// The seeded sale belongs to store 1; the caller scopes to store 2.
 		r, _, _, _ := setupReturnRoutes(t, f, map[int]int{f.productID: 0}, "500000",
-			&returnAuth{userID: f.userID, storeID: ptrInt(2)})
+			&returnAuth{userID: f.userID, storeID: new(2)})
 
 		w := doRequest(r, http.MethodPost, fmt.Sprintf("/sales/%d/return", f.saleID),
 			fmt.Sprintf(`{"reason":"x","condition":"damaged","items":[{"sale_item_id":%d,"quantity":1}]}`, f.itemID))
@@ -811,7 +811,7 @@ func TestGetReturnHandler(t *testing.T) {
 
 	t.Run("another store's return is not found", func(t *testing.T) {
 		r2, _, _, _ := setupReturnRoutes(t, f, nil, "500000",
-			&returnAuth{userID: f.userID, storeID: ptrInt(2)})
+			&returnAuth{userID: f.userID, storeID: new(2)})
 		w := doRequest(r2, http.MethodGet, fmt.Sprintf("/sales/returns/%d", pending.ID), "")
 		assert.Equal(t, http.StatusNotFound, w.Code)
 		assert.Equal(t, ErrReturnNotFound.Error(), errorBody(t, w))
@@ -924,7 +924,7 @@ func TestApproveReturnHandler(t *testing.T) {
 		f := seedReturnScenario(t)
 		pending := seedPendingReturn(t, f, time.Now().Add(5*time.Minute))
 		r, _, _, _ := setupReturnRoutes(t, f, map[int]int{}, "500000",
-			&returnAuth{userID: f.userID, storeID: ptrInt(2)})
+			&returnAuth{userID: f.userID, storeID: new(2)})
 
 		w := doRequest(r, http.MethodPost, fmt.Sprintf("/sales/returns/%d/approve", pending.ID), body)
 		assert.Equal(t, http.StatusNotFound, w.Code)
@@ -1018,7 +1018,7 @@ func TestRejectReturnHandler(t *testing.T) {
 		f := seedReturnScenario(t)
 		pending := seedPendingReturn(t, f, time.Now().Add(5*time.Minute))
 		r, _, _, _ := setupReturnRoutes(t, f, nil, "500000",
-			&returnAuth{userID: f.userID, storeID: ptrInt(2)})
+			&returnAuth{userID: f.userID, storeID: new(2)})
 
 		w := doRequest(r, http.MethodPost, fmt.Sprintf("/sales/returns/%d/reject", pending.ID), `{"reason":"x"}`)
 		assert.Equal(t, http.StatusNotFound, w.Code)

@@ -9,8 +9,6 @@ import (
 	"retail-pos-system/internal/shared"
 )
 
-func intPtr(v int) *int { return &v }
-
 func TestReconciliationReasonValidation(t *testing.T) {
 	t.Parallel()
 	valid := []string{ReasonDamaged, ReasonExpired, ReasonMiscount, ReasonLost, ReasonStolen, ReasonUnrecordedReceipt, ReasonOther}
@@ -65,7 +63,7 @@ func TestService_ReconciliationLifecycle(t *testing.T) {
 
 	// Count 7 of 10: a three-unit shortfall attributable to the store.
 	counted, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(7), Reason: ReasonLost}},
+		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(7), Reason: ReasonLost}},
 	}, userID, &store)
 	require.NoError(t, err)
 	require.Equal(t, ReconcileStatusCounted, counted.Status)
@@ -125,7 +123,7 @@ func TestService_ReconciliationSurplus(t *testing.T) {
 
 	// Found two extra units; a surplus requires a reason but never a liability.
 	counted, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(7), Reason: ReasonUnrecordedReceipt}},
+		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(7), Reason: ReasonUnrecordedReceipt}},
 	}, userID, &store)
 	require.NoError(t, err)
 	require.Equal(t, 2, counted.Items[0].Variance)
@@ -159,7 +157,7 @@ func TestService_ReconciliationValidation(t *testing.T) {
 	t.Run("missing reason for non-zero variance", func(t *testing.T) {
 		rec := newDraft(t)
 		_, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(8)}},
+			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(8)}},
 		}, userID, &store)
 		require.ErrorIs(t, err, ErrReconciliationReasonRequired)
 	})
@@ -167,7 +165,7 @@ func TestService_ReconciliationValidation(t *testing.T) {
 	t.Run("invalid reason", func(t *testing.T) {
 		rec := newDraft(t)
 		_, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(8), Reason: ReasonTermination}},
+			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(8), Reason: ReasonTermination}},
 		}, userID, &store)
 		require.ErrorIs(t, err, ErrInvalidReconciliationReason)
 	})
@@ -175,7 +173,7 @@ func TestService_ReconciliationValidation(t *testing.T) {
 	t.Run("product not in arrangement", func(t *testing.T) {
 		rec := newDraft(t)
 		_, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: other, PhysicalAvailable: intPtr(1), Reason: ReasonLost}},
+			Items: []ReconciliationItemInput{{ProductID: other, PhysicalAvailable: new(1), Reason: ReasonLost}},
 		}, userID, &store)
 		require.ErrorIs(t, err, ErrReconciliationProductMismatch)
 	})
@@ -184,8 +182,8 @@ func TestService_ReconciliationValidation(t *testing.T) {
 		rec := newDraft(t)
 		_, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
 			Items: []ReconciliationItemInput{
-				{ProductID: product, PhysicalAvailable: intPtr(8), Reason: ReasonLost},
-				{ProductID: product, PhysicalAvailable: intPtr(9), Reason: ReasonLost},
+				{ProductID: product, PhysicalAvailable: new(8), Reason: ReasonLost},
+				{ProductID: product, PhysicalAvailable: new(9), Reason: ReasonLost},
 			},
 		}, userID, &store)
 		require.ErrorIs(t, err, ErrDuplicateReconciliationProduct)
@@ -194,11 +192,11 @@ func TestService_ReconciliationValidation(t *testing.T) {
 	t.Run("count on a non-draft document", func(t *testing.T) {
 		rec := newDraft(t)
 		_, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(10)}},
+			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(10)}},
 		}, userID, &store)
 		require.NoError(t, err)
 		_, err = svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(9), Reason: ReasonLost}},
+			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(9), Reason: ReasonLost}},
 		}, userID, &store)
 		require.ErrorIs(t, err, ErrInvalidReconciliationStatus)
 	})
@@ -217,7 +215,7 @@ func TestService_ReconciliationValidation(t *testing.T) {
 		_, err = svc.GetReconciliationCountSheet(ctx, arrangementID, &otherStore)
 		require.ErrorIs(t, err, ErrStoreForbidden)
 		_, err = svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(10)}},
+			Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(10)}},
 		}, userID, &otherStore)
 		require.ErrorIs(t, err, ErrStoreForbidden)
 		_, err = svc.PostReconciliation(ctx, rec.ID, userID, &otherStore)
@@ -280,7 +278,7 @@ func TestService_ReconciliationReleasedStock(t *testing.T) {
 		rec, err := svc.CreateReconciliation(ctx, &CreateReconciliationRequest{ArrangementID: arrangementID}, userID, &store)
 		require.NoError(t, err)
 		counted, err := svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: released, PhysicalAvailable: intPtr(3), Reason: ReasonUnrecordedReceipt}},
+			Items: []ReconciliationItemInput{{ProductID: released, PhysicalAvailable: new(3), Reason: ReasonUnrecordedReceipt}},
 		}, userID, &store)
 		require.NoError(t, err)
 		require.Equal(t, 3, counted.Items[0].Variance)
@@ -307,7 +305,7 @@ func TestService_ReconciliationReleasedStock(t *testing.T) {
 		rec, err := svc.CreateReconciliation(ctx, &CreateReconciliationRequest{ArrangementID: arrangementID}, userID, &store)
 		require.NoError(t, err)
 		_, err = svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-			Items: []ReconciliationItemInput{{ProductID: owned, PhysicalAvailable: intPtr(3), Reason: ReasonUnrecordedReceipt}},
+			Items: []ReconciliationItemInput{{ProductID: owned, PhysicalAvailable: new(3), Reason: ReasonUnrecordedReceipt}},
 		}, userID, &store)
 		require.NoError(t, err)
 
@@ -343,7 +341,7 @@ func TestService_ReconciliationStaleOwnership(t *testing.T) {
 	rec, err := svc.CreateReconciliation(ctx, &CreateReconciliationRequest{ArrangementID: arrangementID}, userID, &store)
 	require.NoError(t, err)
 	_, err = svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(7), Reason: ReasonLost}},
+		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(7), Reason: ReasonLost}},
 	}, userID, &store)
 	require.NoError(t, err)
 
@@ -366,7 +364,7 @@ func TestService_ReconciliationStaleOwnership(t *testing.T) {
 	rec2, err := svc.CreateReconciliation(ctx, &CreateReconciliationRequest{ArrangementID: arrangementID}, userID, &store)
 	require.NoError(t, err)
 	_, err = svc.SaveReconciliationCount(ctx, rec2.ID, &SaveReconciliationCountRequest{
-		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(7), Reason: ReasonLost}},
+		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(7), Reason: ReasonLost}},
 	}, userID, &store)
 	require.NoError(t, err)
 	_, err = dbPool.Exec(ctx, `DELETE FROM consignment_stock WHERE product_id = $1`, product)

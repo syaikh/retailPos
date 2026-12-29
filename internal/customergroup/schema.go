@@ -10,7 +10,7 @@ var Schema = importexportshared.ModuleSchema{
 	PrimaryKey:    "id",
 	BusinessKeys:  []string{"Name"},
 	Columns: []importexportshared.ColumnSchema{
-		{Name: "Name", Type: importexportshared.ColString, Label: "Group Name", Required: true, MaxLength: importexportshared.IntPtr(100), Editable: true, Exportable: true, Template: true},
+		{Name: "Name", Type: importexportshared.ColString, Label: "Group Name", Required: true, MaxLength: new(100), Editable: true, Exportable: true, Template: true},
 		{Name: "Description", Type: importexportshared.ColString, Label: "Description", Required: false, Editable: true, Exportable: true, Template: true},
 		{Name: "IsActive", Type: importexportshared.ColBoolean, Label: "Active", Required: false, Default: "true", AllowedValues: []string{"Yes", "No"}, Editable: true, Exportable: true, Template: true},
 		{Name: "Color", Type: importexportshared.ColString, Label: "Color", Required: false, Default: "#6C5CE7", Editable: true, Exportable: true, Template: true},

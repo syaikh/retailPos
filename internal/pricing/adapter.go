@@ -24,11 +24,11 @@ func (a *adapter) ModuleName() string {
 	return "pricing_rules"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	// Scope comes from the importer's claims, injected by the import engine as
 	// _store_id. It is absent from the CSV template on purpose: store_id must
 	// never be client-supplied for a store-scoped user, and the adapter would
@@ -152,7 +152,7 @@ type pricingRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *pricingRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *pricingRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	payloads := make([]RuleImportPayload, 0, len(entities))
 	for _, e := range entities {
 		row := e.(RuleImportRow)
@@ -179,7 +179,7 @@ func (r *pricingRepoAdapter) Insert(ctx context.Context, entities []interface{})
 	return r.repo.BulkInsertPricingRules(ctx, payloads)
 }
 
-func (r *pricingRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *pricingRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	payloads := make([]RuleImportPayload, 0, len(entities))
 	for _, e := range entities {
 		row := e.(RuleImportRow)
@@ -202,15 +202,15 @@ func (r *pricingRepoAdapter) Update(ctx context.Context, entities []interface{})
 	return r.repo.BulkUpdatePricingRules(ctx, payloads)
 }
 
-func (r *pricingRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *pricingRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	storeID := middleware.StoreIDFromContext(ctx)
 	rules, err := r.repo.GetAllForExport(ctx, storeID)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(rules))
+	result := make([]map[string]any, len(rules))
 	for i, rule := range rules {
-		item := map[string]interface{}{
+		item := map[string]any{
 			"Type":            string(rule.Type),
 			"Method":          string(rule.Method),
 			"PricingValue":    rule.PricingValue,
@@ -243,7 +243,7 @@ func (r *pricingRepoAdapter) LoadReferences(_ context.Context, _ importexportsha
 	return map[string][]importexportshared.ReferenceItem{}, nil
 }
 
-func floatToInt(v interface{}) int {
+func floatToInt(v any) int {
 	switch val := v.(type) {
 	case float64:
 		return int(math.Round(val))
@@ -262,7 +262,7 @@ func floatToInt(v interface{}) int {
 	}
 }
 
-func floatToFloat64(v interface{}) float64 {
+func floatToFloat64(v any) float64 {
 	switch val := v.(type) {
 	case float64:
 		return val

@@ -571,7 +571,7 @@ func TestHandler_PostReconciliation_ErrorMapping(t *testing.T) {
 	rec, err := svc.CreateReconciliation(ctx, &CreateReconciliationRequest{ArrangementID: arr.ID}, testUserID, &storeID)
 	require.NoError(t, err)
 	_, err = svc.SaveReconciliationCount(ctx, rec.ID, &SaveReconciliationCountRequest{
-		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: intPtr(3), Reason: ReasonUnrecordedReceipt}},
+		Items: []ReconciliationItemInput{{ProductID: product, PhysicalAvailable: new(3), Reason: ReasonUnrecordedReceipt}},
 	}, testUserID, &storeID)
 	require.NoError(t, err)
 

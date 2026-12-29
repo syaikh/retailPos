@@ -53,7 +53,7 @@ func TestCustomerRepository_GetByPhone(t *testing.T) {
 
 	t.Run("found", func(t *testing.T) {
 		phone := "081234567890"
-		err := repo.CreateCustomer(ctx, &Customer{Name: "Ahmad Fauzi", Phone: &phone, Email: ptr("ahmad@test.com"), IsActive: true})
+		err := repo.CreateCustomer(ctx, &Customer{Name: "Ahmad Fauzi", Phone: &phone, Email: new("ahmad@test.com"), IsActive: true})
 		require.NoError(t, err)
 
 		c, err := repo.GetByPhone(ctx, "081234567890", nil)
@@ -74,7 +74,7 @@ func TestCustomerRepository_GetCustomerByID(t *testing.T) {
 
 	t.Run("found", func(t *testing.T) {
 		phone := "0811WALKIN001"
-		created := &Customer{Name: "Pelanggan Umum / Walk-in", Phone: &phone, Email: ptr("walkin@test.com"), IsWalkIn: true, IsActive: true}
+		created := &Customer{Name: "Pelanggan Umum / Walk-in", Phone: &phone, Email: new("walkin@test.com"), IsWalkIn: true, IsActive: true}
 		err := repo.CreateCustomer(ctx, created)
 		require.NoError(t, err)
 
@@ -109,10 +109,10 @@ func TestCustomerRepository_GetAllCustomers(t *testing.T) {
 	}
 	for _, f := range fixtures {
 		phone := f.phone
-		require.NoError(t, repo.CreateCustomer(ctx, &Customer{Name: f.name, Phone: &phone, Email: ptr("list@test.com"), IsActive: true}))
+		require.NoError(t, repo.CreateCustomer(ctx, &Customer{Name: f.name, Phone: &phone, Email: new("list@test.com"), IsActive: true}))
 	}
 	walkInPhone := "081100000010"
-	require.NoError(t, repo.CreateCustomer(ctx, &Customer{Name: "Walk-in List", Phone: &walkInPhone, Email: ptr("walkin.list@test.com"), IsWalkIn: true, IsActive: true}))
+	require.NoError(t, repo.CreateCustomer(ctx, &Customer{Name: "Walk-in List", Phone: &walkInPhone, Email: new("walkin.list@test.com"), IsWalkIn: true, IsActive: true}))
 
 	t.Run("default list excludes walk-in", func(t *testing.T) {
 		customers, total, err := repo.GetAllCustomers(ctx, 100, 0, "", nil, nil, nil)
@@ -159,7 +159,7 @@ func TestCustomerRepository_CreateCustomer(t *testing.T) {
 		c := &Customer{
 			Name:     "Test Create",
 			Phone:    &phone,
-			Email:    ptr("test@example.com"),
+			Email:    new("test@example.com"),
 			IsActive: true,
 		}
 		err := repo.CreateCustomer(ctx, c)
@@ -208,7 +208,7 @@ func TestCustomerRepository_UpdateCustomer(t *testing.T) {
 	c := &Customer{
 		Name:     "Before Update",
 		Phone:    &phone,
-		Email:    ptr("test@example.com"),
+		Email:    new("test@example.com"),
 		IsActive: true,
 	}
 	err := repo.CreateCustomer(ctx, c)
@@ -237,7 +237,7 @@ func TestCustomerRepository_DeleteCustomer(t *testing.T) {
 	c := &Customer{
 		Name:     "To Be Deleted",
 		Phone:    &phone,
-		Email:    ptr("test@example.com"),
+		Email:    new("test@example.com"),
 		IsActive: true,
 	}
 	err := repo.CreateCustomer(ctx, c)
@@ -257,8 +257,8 @@ func TestCustomerRepository_BulkUpdateCustomersStatus(t *testing.T) {
 
 	phone1 := "085555555551"
 	phone2 := "085555555552"
-	c1 := &Customer{Name: "Bulk Update 1", Phone: &phone1, Email: ptr("test@example.com"), IsActive: true}
-	c2 := &Customer{Name: "Bulk Update 2", Phone: &phone2, Email: ptr("test@example.com"), IsActive: true}
+	c1 := &Customer{Name: "Bulk Update 1", Phone: &phone1, Email: new("test@example.com"), IsActive: true}
+	c2 := &Customer{Name: "Bulk Update 2", Phone: &phone2, Email: new("test@example.com"), IsActive: true}
 	require.NoError(t, repo.CreateCustomer(ctx, c1))
 	require.NoError(t, repo.CreateCustomer(ctx, c2))
 
@@ -277,8 +277,8 @@ func TestCustomerRepository_BulkDeleteCustomers(t *testing.T) {
 
 	phone1 := "086666666661"
 	phone2 := "086666666662"
-	c1 := &Customer{Name: "Bulk Delete 1", Phone: &phone1, Email: ptr("test@example.com"), IsActive: true}
-	c2 := &Customer{Name: "Bulk Delete 2", Phone: &phone2, Email: ptr("test@example.com"), IsActive: true}
+	c1 := &Customer{Name: "Bulk Delete 1", Phone: &phone1, Email: new("test@example.com"), IsActive: true}
+	c2 := &Customer{Name: "Bulk Delete 2", Phone: &phone2, Email: new("test@example.com"), IsActive: true}
 	require.NoError(t, repo.CreateCustomer(ctx, c1))
 	require.NoError(t, repo.CreateCustomer(ctx, c2))
 
@@ -290,8 +290,6 @@ func TestCustomerRepository_BulkDeleteCustomers(t *testing.T) {
 	assert.False(t, got1.IsActive)
 	assert.False(t, got2.IsActive)
 }
-
-func ptr(s string) *string { return &s }
 
 // TestCustomerRepository_GroupNameEnrichment verifies that customer reads
 // resolve customer_group_name through the customergroup-owned port instead of
@@ -306,7 +304,7 @@ func TestCustomerRepository_GroupNameEnrichment(t *testing.T) {
 		"Platinum "+time.Now().Format("0102150405.000000")).Scan(&groupID))
 
 	phone := "08777" + time.Now().Format("0102150405")
-	c := &Customer{Name: "Grouped Customer", Phone: &phone, Email: ptr("grouped@test.com"), CustomerGroupID: &groupID, IsActive: true}
+	c := &Customer{Name: "Grouped Customer", Phone: &phone, Email: new("grouped@test.com"), CustomerGroupID: &groupID, IsActive: true}
 	require.NoError(t, repo.CreateCustomer(ctx, c))
 	customerID := c.ID
 

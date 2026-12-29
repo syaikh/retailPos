@@ -32,12 +32,10 @@ func TestIPRateLimiter_StopConcurrentSafety(t *testing.T) {
 	limiter := NewIPRateLimiter(rate.Limit(10), 20)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 10; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 10 {
+		wg.Go(func() {
 			limiter.Stop()
-		}()
+		})
 	}
 	wg.Wait()
 	assert.True(t, limiter.stopped)
@@ -125,7 +123,7 @@ func TestLoginRateLimitMiddleware(t *testing.T) {
 			c.Status(http.StatusOK)
 		})
 
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodPost, "/login", nil)
 			req.RemoteAddr = "5.5.5.5:1111"
@@ -184,7 +182,7 @@ func TestRefreshRateLimitMiddleware(t *testing.T) {
 			c.Status(http.StatusOK)
 		})
 
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodPost, "/refresh", nil)
 			req.RemoteAddr = "6.6.6.6:3333"
@@ -471,7 +469,7 @@ func TestWebSocketRateLimitMiddleware(t *testing.T) {
 			c.Status(http.StatusOK)
 		})
 
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodGet, "/ws", nil)
 			req.RemoteAddr = "5.5.5.5:1111"

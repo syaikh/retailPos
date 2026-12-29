@@ -138,7 +138,7 @@ func TestStats(t *testing.T) {
 func TestJitter(t *testing.T) {
 	t.Run("non-zero ttl within range", func(t *testing.T) {
 		ttl := time.Second
-		for i := 0; i < 100; i++ {
+		for range 100 {
 			j := jitter(ttl)
 			lower := time.Duration(float64(ttl) * -0.1)
 			upper := time.Duration(float64(ttl) * 0.1)
@@ -158,7 +158,7 @@ func TestJitter(t *testing.T) {
 	t.Run("produces varying results", func(t *testing.T) {
 		ttl := time.Second
 		results := make(map[time.Duration]bool)
-		for i := 0; i < 50; i++ {
+		for range 50 {
 			results[jitter(ttl)] = true
 		}
 		assert.Greater(t, len(results), 1, "jitter should produce varying results")

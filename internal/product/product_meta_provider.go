@@ -184,7 +184,7 @@ func (MetaLookup) ProductCostsByIDs(ctx context.Context, db shared.DBPool, ids [
 // separate question and is left as it was.
 func (MetaLookup) ScopeProductIDs(ctx context.Context, db shared.DBPool, scopeType string, scopeID int64, storeID *int) ([]int, error) {
 	var query string
-	var args []interface{}
+	var args []any
 	switch scopeType {
 	case "store":
 		query = `SELECT id FROM products WHERE (store_id IS NULL OR store_id = $1) AND deleted_at IS NULL AND status = 'active'`
@@ -237,7 +237,7 @@ func (MetaLookup) SnapshotProducts(ctx context.Context, db shared.DBPool, ids []
 		SELECT p.id, p.name, p.sku, COALESCE(p.barcode, ''), p.unit_of_measure_id
 		FROM products p
 		WHERE p.deleted_at IS NULL AND p.status = 'active'`
-	args := []interface{}{}
+	args := []any{}
 	if len(ids) > 0 {
 		args = append(args, ids)
 		query += ` AND p.id = ANY($1::int[])`

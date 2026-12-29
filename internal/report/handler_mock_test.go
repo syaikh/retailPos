@@ -115,9 +115,9 @@ func TestReportHandler_GetDashboardStats_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, float64(500000), data["todays_revenue"])
 	assert.Equal(t, float64(500000), data["yesterday_revenue"])
 	assert.Equal(t, float64(25), data["todays_sales"])
@@ -153,9 +153,9 @@ func TestReportHandler_GetDashboardStats_NegativeYesterdayRevenue(t *testing.T) 
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, float64(0), data["yesterday_revenue"])
 }
 
@@ -201,9 +201,9 @@ func TestReportHandler_GetLiveDashboardStats_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].(map[string]interface{})
+	data := resp["data"].(map[string]any)
 	assert.Equal(t, float64(250000), data["todays_revenue"])
 	assert.Equal(t, float64(15), data["todays_sales"])
 	assert.Equal(t, float64(80), data["total_products"])
@@ -463,7 +463,7 @@ func TestReportHandler_GetPeriodComparison_Realtime_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 	assert.Contains(t, resp, "data")
 	assert.Contains(t, resp, "meta")
@@ -533,9 +533,9 @@ func TestReportHandler_GetAvailableYears_Success(t *testing.T) {
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	data := resp["data"].([]interface{})
+	data := resp["data"].([]any)
 	assert.Equal(t, 3, len(data))
 }
 
@@ -952,7 +952,7 @@ func TestMockReportHandler_JSONResponseFormat(t *testing.T) {
 	req := httptest.NewRequest("GET", "/dashboard/chart?startDate=bad", nil)
 	r.ServeHTTP(w, req)
 	assert.Equal(t, http.StatusBadRequest, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &resp)
 	require.NoError(t, err)
 	assert.Contains(t, resp, "error")

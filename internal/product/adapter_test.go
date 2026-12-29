@@ -37,13 +37,13 @@ func TestProductAdapter_ValidateBusiness(t *testing.T) {
 func TestProductAdapter_MapToEntity(t *testing.T) {
 	tests := []struct {
 		name    string
-		row     map[string]interface{}
+		row     map[string]any
 		want    ImportRow
 		wantErr bool
 	}{
 		{
 			name: "happy path all fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":          1,
 				"SKU":           "SKU-001",
 				"Name":          "Widget Pro",
@@ -76,7 +76,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "SKU is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  2,
 				"SKU":   "",
 				"Name":  "NoSKU",
@@ -86,7 +86,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "SKU key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  3,
 				"Name":  "NoSKU",
 				"Price": "1000",
@@ -95,7 +95,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "Name is required - empty string",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  4,
 				"SKU":   "SKU-004",
 				"Name":  "",
@@ -105,7 +105,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "Name key missing",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  5,
 				"SKU":   "SKU-005",
 				"Price": "1000",
@@ -114,7 +114,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "Status defaults to active",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  6,
 				"SKU":   "SKU-006",
 				"Name":  "DefaultStatus",
@@ -130,7 +130,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "Status explicit inactive",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":   7,
 				"SKU":    "SKU-007",
 				"Name":   "InactiveItem",
@@ -147,7 +147,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "zero values for missing numeric fields",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  8,
 				"SKU":   "SKU-008",
 				"Name":  "Minimal",
@@ -162,7 +162,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "no _row defaults to 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"SKU":   "SKU-009",
 				"Name":  "NoRowProduct",
 				"Price": "5000",
@@ -177,7 +177,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "float string price gets truncated to int",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  10,
 				"SKU":   "SKU-010",
 				"Name":  "FloatPrice",
@@ -192,7 +192,7 @@ func TestProductAdapter_MapToEntity(t *testing.T) {
 		},
 		{
 			name: "non-numeric price becomes 0",
-			row: map[string]interface{}{
+			row: map[string]any{
 				"_row":  11,
 				"SKU":   "SKU-011",
 				"Name":  "BadPrice",
@@ -238,8 +238,8 @@ func TestNilStr(t *testing.T) {
 		want string
 	}{
 		{"nil pointer", nil, ""},
-		{"non-nil", ptrString("hello"), "hello"},
-		{"empty string", ptrString(""), ""},
+		{"non-nil", new("hello"), "hello"},
+		{"empty string", new(""), ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -252,25 +252,17 @@ func TestNilInt(t *testing.T) {
 	tests := []struct {
 		name string
 		i    *int
-		want interface{}
+		want any
 	}{
 		{"nil pointer", nil, nil},
-		{"non-nil", ptrInt(42), 42},
-		{"zero", ptrInt(0), 0},
+		{"non-nil", new(42), 42},
+		{"zero", new(0), 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want, nilInt(tt.i))
 		})
 	}
-}
-
-func ptrString(s string) *string {
-	return &s
-}
-
-func ptrInt(i int) *int {
-	return &i
 }
 
 func seedProductReferences(ctx context.Context, t *testing.T) {
@@ -295,7 +287,7 @@ func TestProductAdapter_Insert_Success(t *testing.T) {
 	adapter := NewAdapter(repo, catRef, brandRef, uomRef)
 	ra := adapter.Repository()
 
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{
 			Row: 1, SKU: "TEST-SKU-001", Name: "Test Product 1",
 			Category: "TestCat", Brand: "TestBrand", Price: 10000, Cost: 7000, Stock: 50,
@@ -325,7 +317,7 @@ func TestProductAdapter_Insert_MissingCategory(t *testing.T) {
 	adapter := NewAdapter(repo, catRef, brandRef, uomRef)
 	ra := adapter.Repository()
 
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{
 			Row: 1, SKU: "TEST-SKU-002", Name: "Test Product 2",
 			Category: "NonExistentCat", Brand: "TestBrand", Price: 10000, Cost: 7000, Stock: 50,
@@ -356,7 +348,7 @@ func TestProductAdapter_Update_Success(t *testing.T) {
 	err := repo.CreateProduct(ctx, product)
 	require.NoError(t, err)
 
-	rows := []interface{}{
+	rows := []any{
 		ImportRow{
 			Row: 1, SKU: "TEST-SKU-UPDATE", Name: "After Update",
 			Category: "TestCat", Brand: "TestBrand", Price: 15000, Cost: 8000, Stock: 30,

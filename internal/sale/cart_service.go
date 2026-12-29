@@ -216,7 +216,7 @@ func applyLineSnapshot(item *CartItem, snap *PriceSnapshot, quantity int) {
 	item.UnitPrice = snap.UnitPrice
 	item.OriginalPrice = snap.OriginalPrice
 	item.Discount = snap.Discount
-	item.Type = stringPtr(string(snap.Type))
+	item.Type = new(string(snap.Type))
 	item.Cost = snap.Cost
 	item.TaxClassID = snap.TaxClassID
 	item.TaxRate = snap.TaxRate
@@ -709,10 +709,7 @@ func (s *service) finalizeSaleItems(ctx context.Context, tx pgx.Tx, sale *Sale, 
 		return err
 	}
 
-	sale.TotalAmount = sale.Subtotal - sale.Discount
-	if sale.TotalAmount < 0 {
-		sale.TotalAmount = 0
-	}
+	sale.TotalAmount = max(sale.Subtotal-sale.Discount, 0)
 
 	return nil
 }
@@ -761,10 +758,7 @@ func computeCartTotals(items []CartItem) (subtotal, discount, tax, total int) {
 		subtotal += item.Subtotal
 		tax += item.TaxAmount
 	}
-	total = subtotal - discount
-	if total < 0 {
-		total = 0
-	}
+	total = max(subtotal-discount, 0)
 	return subtotal, discount, tax, total
 }
 
@@ -836,7 +830,3 @@ func computeLineTotals(quantity, unitPrice int, taxRate *float64) (subtotal, dpp
 	dpp, tax = shared.SplitTaxInclusive(subtotal, rate)
 	return subtotal, dpp, tax
 }
-
-func stringPtr(s string) *string { return &s }
-
-func intPtr(i int) *int { return &i }

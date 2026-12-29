@@ -43,7 +43,7 @@ func setupHandlerOpt(t *testing.T, opts handlerOpts) *gin.Engine {
 			c.Set("role", "manager")
 		}
 		if opts.withStore {
-			c.Set("storeID", intPtr(1))
+			c.Set("storeID", new(1))
 		}
 		c.Next()
 	}
@@ -66,7 +66,7 @@ func sharedJSONError403(c *gin.Context) {
 	c.JSON(http.StatusForbidden, gin.H{"error": gin.H{"code": "forbidden", "message": "forbidden"}})
 }
 
-func postJSON(t *testing.T, r *gin.Engine, method, path string, body interface{}) *httptest.ResponseRecorder {
+func postJSON(t *testing.T, r *gin.Engine, method, path string, body any) *httptest.ResponseRecorder {
 	t.Helper()
 	var buf bytes.Buffer
 	if body != nil {
@@ -83,17 +83,17 @@ func postJSON(t *testing.T, r *gin.Engine, method, path string, body interface{}
 func TestHandler_UnauthorizedBranches(t *testing.T) {
 	r := setupHandlerOpt(t, handlerOpts{withUser: false, withStore: true})
 
-	poBody := map[string]interface{}{
+	poBody := map[string]any{
 		"supplier_id": 1,
-		"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
+		"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 100}},
 	}
-	grBody := map[string]interface{}{
+	grBody := map[string]any{
 		"purchase_order_id": 1,
-		"items":             []map[string]interface{}{{"purchase_order_item_id": 1, "qty_good": 1}},
+		"items":             []map[string]any{{"purchase_order_item_id": 1, "qty_good": 1}},
 	}
 	cases := []struct {
 		method, path string
-		body         interface{}
+		body         any
 	}{
 		{"POST", "/api/purchase-orders", poBody},
 		{"PUT", "/api/purchase-orders/1", poBody},
@@ -123,7 +123,7 @@ func TestHandler_PermissionDeniedBranches(t *testing.T) {
 		{"POST", "/api/goods-receipts"},
 	}
 	for _, c := range cases {
-		w := postJSON(t, r, c.method, c.path, map[string]interface{}{})
+		w := postJSON(t, r, c.method, c.path, map[string]any{})
 		assert.Equal(t, http.StatusForbidden, w.Code, c.method+" "+c.path)
 	}
 }
@@ -140,9 +140,9 @@ func TestHandler_CreateDraft_MissingStoreID(t *testing.T) {
 	supplierID := insertTestSupplier(ctx, t, "H NoStore Supplier")
 	prodID := insertTestProduct(ctx, t, "H-NOSTORE-001", "NoStore Product", 10000, 100)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items":       []map[string]interface{}{{"product_id": prodID, "qty_ordered": 1, "unit_cost": 1000}},
+		"items":       []map[string]any{{"product_id": prodID, "qty_ordered": 1, "unit_cost": 1000}},
 	}
 	w := postJSON(t, r, "POST", "/api/purchase-orders", req)
 	assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -154,9 +154,9 @@ func TestHandler_CreateDraft_ValidationError(t *testing.T) {
 	supplierID := insertTestSupplier(ctx, t, "H SvcErr Supplier")
 	prodID := insertTestProduct(ctx, t, "H-SVCERR-001", "SvcErr Product", 10000, 100)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items":       []map[string]interface{}{{"product_id": prodID, "qty_ordered": 0, "unit_cost": 1000}},
+		"items":       []map[string]any{{"product_id": prodID, "qty_ordered": 0, "unit_cost": 1000}},
 	}
 	w := postJSON(t, r, "POST", "/api/purchase-orders", req)
 	assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -170,9 +170,9 @@ func TestHandler_UpdateDraft_InvalidJSON(t *testing.T) {
 
 func TestHandler_UpdateDraft_NotFound(t *testing.T) {
 	r := setupHandlerOpt(t, handlerOpts{withUser: true, withStore: true})
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": 1,
-		"items":       []map[string]interface{}{{"product_id": 1, "qty_ordered": 1, "unit_cost": 1000}},
+		"items":       []map[string]any{{"product_id": 1, "qty_ordered": 1, "unit_cost": 1000}},
 	}
 	w := postJSON(t, r, "PUT", "/api/purchase-orders/999999", req)
 	assert.Equal(t, http.StatusNotFound, w.Code)
@@ -191,15 +191,15 @@ func TestHandler_ConfirmPO_AlreadyConfirmed(t *testing.T) {
 	prodID := insertTestProduct(ctx, t, "H-CONF2-001", "ConfirmX2 Product", 10000, 100)
 	userID := insertTestUser(ctx, t, "po_conf2_user")
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items":       []map[string]interface{}{{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000}},
+		"items":       []map[string]any{{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000}},
 	}
 	w := postJSON(t, r, "POST", "/api/purchase-orders", req)
 	require.Equal(t, http.StatusCreated, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	poID := int(resp["data"].(map[string]interface{})["id"].(float64))
+	poID := int(resp["data"].(map[string]any)["id"].(float64))
 	_ = userID
 
 	w = postJSON(t, r, "POST", "/api/purchase-orders/"+strconv.Itoa(poID)+"/confirm", nil)
@@ -220,15 +220,15 @@ func TestHandler_CancelPO_AlreadyCancelled(t *testing.T) {
 	supplierID := insertTestSupplier(ctx, t, "H CancelX2 Supplier")
 	prodID := insertTestProduct(ctx, t, "H-CANC2-001", "CancelX2 Product", 10000, 100)
 
-	req := map[string]interface{}{
+	req := map[string]any{
 		"supplier_id": supplierID,
-		"items":       []map[string]interface{}{{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000}},
+		"items":       []map[string]any{{"product_id": prodID, "qty_ordered": 5, "unit_cost": 8000}},
 	}
 	w := postJSON(t, r, "POST", "/api/purchase-orders", req)
 	require.Equal(t, http.StatusCreated, w.Code)
-	var resp map[string]interface{}
+	var resp map[string]any
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-	poID := int(resp["data"].(map[string]interface{})["id"].(float64))
+	poID := int(resp["data"].(map[string]any)["id"].(float64))
 
 	w = postJSON(t, r, "POST", "/api/purchase-orders/"+strconv.Itoa(poID)+"/cancel", nil)
 	require.Equal(t, http.StatusOK, w.Code)
@@ -238,9 +238,9 @@ func TestHandler_CancelPO_AlreadyCancelled(t *testing.T) {
 
 func TestHandler_CreateGoodsReceipt_MissingStoreID(t *testing.T) {
 	r := setupHandlerOpt(t, handlerOpts{withUser: true, withStore: false})
-	req := map[string]interface{}{
+	req := map[string]any{
 		"purchase_order_id": 1,
-		"items":             []map[string]interface{}{},
+		"items":             []map[string]any{},
 	}
 	w := postJSON(t, r, "POST", "/api/goods-receipts", req)
 	assert.Equal(t, http.StatusBadRequest, w.Code)

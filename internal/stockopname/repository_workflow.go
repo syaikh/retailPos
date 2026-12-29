@@ -69,9 +69,9 @@ func (r *Repository) InsertSessionScopes(ctx context.Context, tx pgx.Tx, session
 	if len(scopes) == 0 {
 		return nil
 	}
-	rows := make([][]interface{}, len(scopes))
+	rows := make([][]any, len(scopes))
 	for i, sc := range scopes {
-		rows[i] = []interface{}{sessionID, sc.ScopeType, sc.ScopeID, sc.ScopeName}
+		rows[i] = []any{sessionID, sc.ScopeType, sc.ScopeID, sc.ScopeName}
 	}
 	_, err := tx.CopyFrom(ctx, pgx.Identifier{"stock_opname_session_scopes"},
 		[]string{"stock_opname_id", "scope_type", "scope_id", "scope_name"},
@@ -116,14 +116,11 @@ func (r *Repository) LoadAllSessionScopes(ctx context.Context, db shared.DBPool,
 	out := make(map[int][]SessionScope)
 	const maxBatchSize = 1000
 	for start := 0; start < len(sessionIDs); start += maxBatchSize {
-		end := start + maxBatchSize
-		if end > len(sessionIDs) {
-			end = len(sessionIDs)
-		}
+		end := min(start+maxBatchSize, len(sessionIDs))
 		chunk := sessionIDs[start:end]
 
 		placeholders := make([]string, len(chunk))
-		args := make([]interface{}, len(chunk))
+		args := make([]any, len(chunk))
 		for i, id := range chunk {
 			placeholders[i] = fmt.Sprintf("$%d", i+1)
 			args[i] = id
@@ -301,9 +298,9 @@ func (r *Repository) InsertAdjustmentItems(ctx context.Context, tx pgx.Tx, adjus
 	if len(items) == 0 {
 		return nil
 	}
-	rows := make([][]interface{}, len(items))
+	rows := make([][]any, len(items))
 	for i, it := range items {
-		rows[i] = []interface{}{
+		rows[i] = []any{
 			adjustmentID, it.ProductID, it.WarehouseID, it.StoreID,
 			it.ExpectedQty, it.PhysicalQty, it.DifferenceQty, it.AdjustmentQty,
 			it.UnitCost, it.LineTotal, it.Reason,
@@ -339,7 +336,7 @@ func (r *Repository) GetAdjustment(ctx context.Context, id int) (*Adjustment, er
 	return adj, nil
 }
 
-func (r *Repository) getAdjustment(ctx context.Context, db shared.DBPool, where string, arg interface{}) (*Adjustment, error) {
+func (r *Repository) getAdjustment(ctx context.Context, db shared.DBPool, where string, arg any) (*Adjustment, error) {
 	var adj Adjustment
 	var createdAt time.Time
 	err := db.QueryRow(ctx, `
@@ -434,7 +431,7 @@ func (r *Repository) getAdjustmentItems(ctx context.Context, db shared.DBPool, a
 // non-nil, only adjustments whose session belongs to that store are returned.
 func (r *Repository) ListAdjustments(ctx context.Context, limit, offset int, status, search string, storeID *int) ([]Adjustment, int, error) {
 	var where []string
-	var args []interface{}
+	var args []any
 	if status != "" {
 		args = append(args, status)
 		where = append(where, fmt.Sprintf("a.status = $%d", len(args)))

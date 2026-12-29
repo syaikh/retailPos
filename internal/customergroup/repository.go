@@ -29,7 +29,7 @@ func (r *Repository) SetCustomerCountProvider(p CustomerCountProvider) {
 	r.countProvider = p
 }
 
-func (r *Repository) scanGroup(scanner interface{ Scan(...interface{}) error }) (*CustomerGroup, error) {
+func (r *Repository) scanGroup(scanner interface{ Scan(...any) error }) (*CustomerGroup, error) {
 	var cg CustomerGroup
 	var createdAt, updatedAt time.Time
 	if err := scanner.Scan(&cg.ID, &cg.Name, &cg.Description, &cg.IsActive, &cg.Color, &createdAt, &updatedAt); err != nil {
@@ -42,7 +42,7 @@ func (r *Repository) scanGroup(scanner interface{ Scan(...interface{}) error }) 
 
 func (r *Repository) GetAll(ctx context.Context, limit, offset int, search string, isActive *bool, hasCustomers *bool) ([]CustomerGroup, int, error) {
 	where := "1=1"
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 
 	if search != "" {

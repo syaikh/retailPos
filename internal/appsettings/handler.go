@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -248,9 +249,7 @@ func (h *Handler) UpdateAll(c *gin.Context) {
 
 	if h.auditSvc != nil {
 		auditValues := make(map[string]string, len(req.Settings)+2)
-		for k, v := range req.Settings {
-			auditValues[k] = v
-		}
+		maps.Copy(auditValues, req.Settings)
 		if hasStoreAddr {
 			auditValues["store_address"] = storeAddr
 		}

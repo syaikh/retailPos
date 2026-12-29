@@ -299,7 +299,7 @@ func TestGetAllProducts_Pagination(t *testing.T) {
 	repo := testRepo()
 	ctx := context.Background()
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		seedTestProduct(ctx, repo, t, &Product{
 			SKU: uniqueSKU("QF-PAGE"), Name: "PageTest",
 			Price: 1000 * (i + 1), Cost: 500 * (i + 1), Stock: 10, Status: "active",

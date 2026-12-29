@@ -154,7 +154,7 @@ func (r *Repository) GetAllUsers(ctx context.Context, limit, offset int, search 
 	}
 
 	query := `SELECT COUNT(*) FROM users WHERE deleted_at IS NULL`
-	args := []interface{}{}
+	args := []any{}
 	argIdx := 1
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (store_id IS NULL OR store_id = $%d)", argIdx)
@@ -190,7 +190,7 @@ func (r *Repository) GetAllUsers(ctx context.Context, limit, offset int, search 
 	          LEFT JOIN users m ON m.id = u.reports_to
 	          LEFT JOIN roles r ON r.id = u.role_id
 	          WHERE u.deleted_at IS NULL`
-	args2 := []interface{}{}
+	args2 := []any{}
 	argIdx2 := 1
 	if storeID != nil {
 		query += fmt.Sprintf(" AND (u.store_id IS NULL OR u.store_id = $%d)", argIdx2)
@@ -376,7 +376,7 @@ func (r *Repository) GetSubordinates(ctx context.Context, managerID int, claimsS
 	query := `
 		SELECT id, username, email, password_hash, role_id, store_id, reports_to, is_active, language, theme, created_at, updated_at, last_login, must_change_password
 		FROM users WHERE reports_to = $1 AND deleted_at IS NULL`
-	args := []interface{}{managerID}
+	args := []any{managerID}
 	if claimsStore != nil {
 		query += ` AND (store_id IS NULL OR store_id = $2)`
 		args = append(args, *claimsStore)
@@ -439,7 +439,7 @@ func (r *Repository) GetManager(ctx context.Context, userID int, claimsStore *in
 		FROM users u
 		JOIN users m ON m.id = u.reports_to
 		WHERE u.id = $1 AND u.deleted_at IS NULL AND m.deleted_at IS NULL`
-	args := []interface{}{userID}
+	args := []any{userID}
 	if claimsStore != nil {
 		query += ` AND (m.store_id IS NULL OR m.store_id = $2)`
 		args = append(args, *claimsStore)
@@ -491,7 +491,7 @@ func (r *Repository) GetOrgChart(ctx context.Context, claimsStore *int) ([]User,
 		)
 		SELECT id, username, email, role_id, store_id, reports_to, is_active, language, theme, created_at, updated_at, last_login, must_change_password
 		FROM org_tree`
-	args := []interface{}{}
+	args := []any{}
 	if claimsStore != nil {
 		orgQuery += ` WHERE (store_id IS NULL OR store_id = $1)`
 		args = append(args, *claimsStore)
@@ -754,11 +754,11 @@ func (r *Repository) updateRolePermissionsTx(ctx context.Context, tx pgx.Tx, rol
 	}
 
 	seen := make(map[int]struct{}, len(permissionIDs))
-	rows := make([][]interface{}, 0, len(permissionIDs))
+	rows := make([][]any, 0, len(permissionIDs))
 	for _, pid := range permissionIDs {
 		if _, ok := seen[pid]; !ok {
 			seen[pid] = struct{}{}
-			rows = append(rows, []interface{}{roleID, pid})
+			rows = append(rows, []any{roleID, pid})
 		}
 	}
 

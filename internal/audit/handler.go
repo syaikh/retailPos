@@ -315,11 +315,11 @@ func GenerateAuditDescription(log *Log) string {
 	action := strings.ToLower(log.Action)
 	entity := strings.ToLower(log.EntityType)
 
-	getIdentifier := func(val interface{}) string {
+	getIdentifier := func(val any) string {
 		if val == nil {
 			return ""
 		}
-		if m, ok := val.(map[string]interface{}); ok {
+		if m, ok := val.(map[string]any); ok {
 			if name, ok := m["name"].(string); ok {
 				return name
 			}
@@ -380,7 +380,7 @@ func GenerateAuditDescription(log *Log) string {
 	}
 
 	if log.NewValues != nil {
-		if m, ok := log.NewValues.(map[string]interface{}); ok {
+		if m, ok := log.NewValues.(map[string]any); ok {
 			if desc, ok := m["description"].(string); ok {
 				return desc
 			}
@@ -422,7 +422,7 @@ var formatSensitiveFields = map[string]struct{}{
 	"refresh_token": {},
 }
 
-func formatChanges(oldValues, newValues interface{}) string {
+func formatChanges(oldValues, newValues any) string {
 	oldMap := changesToMap(oldValues)
 	newMap := changesToMap(newValues)
 	if len(oldMap) == 0 && len(newMap) == 0 {
@@ -464,19 +464,19 @@ func formatChanges(oldValues, newValues interface{}) string {
 	return strings.Join(parts, "\n")
 }
 
-func changesToMap(v interface{}) map[string]interface{} {
-	result := map[string]interface{}{}
+func changesToMap(v any) map[string]any {
+	result := map[string]any{}
 	if v == nil {
 		return result
 	}
-	if m, ok := v.(map[string]interface{}); ok {
+	if m, ok := v.(map[string]any); ok {
 		return m
 	}
 	raw, err := json.Marshal(v)
 	if err != nil {
 		return result
 	}
-	var m map[string]interface{}
+	var m map[string]any
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return result
 	}

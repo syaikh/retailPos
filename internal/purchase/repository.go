@@ -78,9 +78,9 @@ func (r *Repository) CreatePurchaseOrder(ctx context.Context, tx pgx.Tx, po *Ord
 	po.UpdatedAt = updatedAt.In(shared.JakartaLocation()).Format(time.RFC3339)
 
 	if len(items) > 0 {
-		rows := make([][]interface{}, len(items))
+		rows := make([][]any, len(items))
 		for i, item := range items {
-			rows[i] = []interface{}{
+			rows[i] = []any{
 				po.ID, item.ProductID, item.QtyOrdered, item.UnitCost, item.DiscountAmount,
 				item.Subtotal, item.ProductName, item.SKU, item.Barcode, item.UOMID, item.UOMName, item.Notes,
 			}
@@ -118,9 +118,9 @@ func (r *Repository) UpdatePurchaseOrder(ctx context.Context, tx pgx.Tx, po *Ord
 		if err != nil {
 			return fmt.Errorf("failed to delete old items: %w", err)
 		}
-		rows := make([][]interface{}, len(items))
+		rows := make([][]any, len(items))
 		for i, item := range items {
-			rows[i] = []interface{}{
+			rows[i] = []any{
 				po.ID, item.ProductID, item.QtyOrdered, item.UnitCost, item.DiscountAmount,
 				item.Subtotal, item.ProductName, item.SKU, item.Barcode, item.UOMID, item.UOMName, item.Notes,
 			}
@@ -248,9 +248,9 @@ func (r *Repository) CreateGoodsReceipt(ctx context.Context, tx pgx.Tx, gr *Good
 	gr.CreatedAt = createdAt.In(shared.JakartaLocation()).Format(time.RFC3339)
 
 	if len(items) > 0 {
-		rows := make([][]interface{}, len(items))
+		rows := make([][]any, len(items))
 		for i, item := range items {
-			rows[i] = []interface{}{
+			rows[i] = []any{
 				gr.ID, item.PurchaseOrderItemID, item.ProductID, item.QtyGood, item.QtyDamaged,
 				item.UnitCost, item.ProductName, item.SupplierID, item.Notes,
 			}
@@ -288,7 +288,7 @@ func (r *Repository) GetPurchaseOrderByID(ctx context.Context, id int, storeID *
 		FROM purchase_orders po
 		WHERE po.id = $1
 	`
-	args := []interface{}{id}
+	args := []any{id}
 	if storeID != nil {
 		query += " AND po.store_id = $2"
 		args = append(args, *storeID)
@@ -561,7 +561,7 @@ func (r *Repository) batchGetPOItems(ctx context.Context, poIDs []int) (map[int]
 	}
 
 	placeholders := make([]string, len(poIDs))
-	args := make([]interface{}, len(poIDs))
+	args := make([]any, len(poIDs))
 	for i, id := range poIDs {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = id
@@ -699,7 +699,7 @@ func (r *Repository) batchGetGRItems(ctx context.Context, grIDs []int) (map[int]
 	}
 
 	placeholders := make([]string, len(grIDs))
-	args := make([]interface{}, len(grIDs))
+	args := make([]any, len(grIDs))
 	for i, id := range grIDs {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 		args[i] = id

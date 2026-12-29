@@ -105,7 +105,7 @@ func TestRateLimitMiddleware(t *testing.T) {
 			c.Status(http.StatusOK)
 		})
 
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			req.RemoteAddr = "1.2.3.4:5678"

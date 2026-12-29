@@ -17,7 +17,7 @@ func TestDefaultPipeline_Run(t *testing.T) {
 			{Name: "Name", Type: importexportshared.ColString, Label: "Name", Required: true, Template: true},
 		},
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A1", "Name": "One"},
 		{"Code": "", "Name": "Two"},
 	}
@@ -37,7 +37,7 @@ func TestDefaultPipeline_AllValid(t *testing.T) {
 			{Name: "Price", Type: importexportshared.ColNumber, Label: "Price", Required: false, Template: true},
 		},
 	}
-	rows := []map[string]interface{}{
+	rows := []map[string]any{
 		{"Code": "A1", "Price": "100"},
 		{"Code": "A2", "Price": "200"},
 	}
@@ -52,7 +52,7 @@ func TestPipeline_AddCustomValidator(t *testing.T) {
 	p.Add(&mockValidator{name: "custom"})
 
 	s := importexportshared.ModuleSchema{ModuleName: "test"}
-	rows := []map[string]interface{}{{"x": "y"}}
+	rows := []map[string]any{{"x": "y"}}
 	errs := p.Run(context.Background(), s, rows, nil)
 	if len(errs) != 1 || errs[0].Reason != "custom error" {
 		t.Fatalf("expected custom validator error, got %v", errs)
@@ -65,6 +65,6 @@ type mockValidator struct {
 
 func (m *mockValidator) Name() string { return m.name }
 
-func (m *mockValidator) Validate(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
+func (m *mockValidator) Validate(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any, _ map[string][]importexportshared.ReferenceItem) []importexportshared.ValidationError {
 	return []importexportshared.ValidationError{{Reason: "custom error"}}
 }

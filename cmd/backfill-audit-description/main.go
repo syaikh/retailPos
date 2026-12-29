@@ -73,13 +73,13 @@ func main() {
 		}
 
 		if oldValues != nil {
-			var ov interface{}
+			var ov any
 			if err := json.Unmarshal(oldValues, &ov); err == nil {
 				alog.OldValues = ov
 			}
 		}
 		if newValues != nil {
-			var nv interface{}
+			var nv any
 			if err := json.Unmarshal(newValues, &nv); err == nil {
 				alog.NewValues = nv
 			}

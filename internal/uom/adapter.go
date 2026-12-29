@@ -21,11 +21,11 @@ func (a *adapter) ModuleName() string {
 	return "uoms"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	code, _ := row["Code"].(string)
 	if code == "" {
 		return nil, fmt.Errorf("code is required")
@@ -57,7 +57,7 @@ type uomRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *uomRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *uomRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -69,7 +69,7 @@ func (r *uomRepoAdapter) Insert(ctx context.Context, entities []interface{}) (in
 	return result.Inserted, nil
 }
 
-func (r *uomRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *uomRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	rows := make([]ImportRow, len(entities))
 	for i, e := range entities {
 		rows[i] = e.(ImportRow)
@@ -81,14 +81,14 @@ func (r *uomRepoAdapter) Update(ctx context.Context, entities []interface{}) (in
 	return result.Updated, nil
 }
 
-func (r *uomRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *uomRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	units, err := r.repo.GetAllForExport(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(units))
+	result := make([]map[string]any, len(units))
 	for i, u := range units {
-		result[i] = map[string]interface{}{
+		result[i] = map[string]any{
 			"Code":        u.Code,
 			"Name":        u.Name,
 			"Description": u.Description,

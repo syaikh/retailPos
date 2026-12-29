@@ -81,7 +81,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("product id only", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "special_price",
 			"Method":          "fixed_price",
@@ -102,7 +102,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("category id", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"CategoryID":      float64(5),
 			"Type":            "promotion",
 			"Method":          "discount_percent",
@@ -118,7 +118,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("brand id", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"BrandID":         float64(3),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -134,7 +134,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("no target returns error", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"Type":         "promotion",
 			"Method":       "fixed_price",
 			"PricingValue": float64(8000),
@@ -146,7 +146,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing pricing type returns error", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID": float64(10),
 			"Name":      "No Type",
 		}
@@ -156,7 +156,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing name returns error", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID": float64(10),
 			"Type":      "promotion",
 		}
@@ -166,7 +166,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing method defaults to fixed_price", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID": float64(10),
 			"Type":      "promotion",
 			"Name":      "Default Method",
@@ -178,7 +178,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("missing min qty defaults to 1", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID": float64(10),
 			"Type":      "promotion",
 			"Method":    "fixed_price",
@@ -191,7 +191,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("effective dates parsed", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -209,7 +209,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("invalid effective date ignored", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -225,7 +225,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active from string", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -241,7 +241,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("is_active from bool", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -257,7 +257,7 @@ func TestAdapter_MapToEntity(t *testing.T) {
 	})
 
 	t.Run("fallback to Price when PricingValue zero", func(t *testing.T) {
-		row := map[string]interface{}{
+		row := map[string]any{
 			"ProductID":       float64(10),
 			"Type":            "promotion",
 			"Method":          "fixed_price",
@@ -303,7 +303,7 @@ func TestAdapter_Repository_Insert(t *testing.T) {
 	productID := insertTestProduct(ctx, t, "ADP-INS-"+time.Now().Format("0102150405"), "Adapter Insert Product", 15000)
 
 	t.Run("insert single", func(t *testing.T) {
-		entities := []interface{}{
+		entities := []any{
 			RuleImportRow{
 				Row:             1,
 				ProductID:       &productID,
@@ -321,7 +321,7 @@ func TestAdapter_Repository_Insert(t *testing.T) {
 	})
 
 	t.Run("minimum quantity zero fails", func(t *testing.T) {
-		entities := []interface{}{
+		entities := []any{
 			RuleImportRow{
 				Row:             2,
 				ProductID:       &productID,
@@ -339,7 +339,7 @@ func TestAdapter_Repository_Insert(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
-		count, err := a.Repository().Insert(ctx, []interface{}{})
+		count, err := a.Repository().Insert(ctx, []any{})
 		require.NoError(t, err)
 		assert.Equal(t, 0, count)
 	})
@@ -356,7 +356,7 @@ func TestAdapter_Repository_Update(t *testing.T) {
 	productID := insertTestProduct(ctx, t, "ADP-UPD-"+time.Now().Format("0102150405"), "Adapter Update Product", 15000)
 
 	t.Run("insert via update (not found, returns 0)", func(t *testing.T) {
-		entities := []interface{}{
+		entities := []any{
 			RuleImportRow{
 				Row:             1,
 				ProductID:       &productID,
@@ -385,7 +385,7 @@ func TestAdapter_Repository_Update(t *testing.T) {
 		}
 		require.NoError(t, repo.Create(ctx, rule))
 
-		entities := []interface{}{
+		entities := []any{
 			RuleImportRow{
 				Row:             2,
 				ProductID:       &productID,
@@ -407,7 +407,7 @@ func TestAdapter_Repository_Update(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
-		count, err := a.Repository().Update(ctx, []interface{}{})
+		count, err := a.Repository().Update(ctx, []any{})
 		require.NoError(t, err)
 		assert.Equal(t, 0, count)
 	})

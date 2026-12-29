@@ -14,7 +14,7 @@ func NewReportAdapter() *ReportAdapter {
 
 func (ReportAdapter) GetActiveProductCount(ctx context.Context, db shared.DBPool, storeID *int) (count int64, err error) {
 	query := `SELECT COUNT(*) FROM products WHERE deleted_at IS NULL`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $1)`
 		args = append(args, *storeID)

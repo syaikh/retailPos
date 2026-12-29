@@ -40,7 +40,7 @@ func TestWorkerDrainsPendingJobsOnCancel(t *testing.T) {
 	})
 
 	const n = 5
-	for i := 0; i < n; i++ {
+	for i := range n {
 		id := "job-" + string(rune('A'+i))
 		store.Enqueue(&Job{ID: id, Receipt: receipt.Receipt{InvoiceNumber: id}})
 	}
@@ -110,8 +110,7 @@ func TestWorkerDispatchesReturnJobsToTheReturnRenderer(t *testing.T) {
 		return []byte("return"), nil
 	})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go w.Run(ctx)
 
 	store.Enqueue(&Job{
@@ -135,8 +134,7 @@ func TestWorkerFailsReturnJobWithoutReturnRenderer(t *testing.T) {
 		return []byte("sale"), nil
 	})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go w.Run(ctx)
 
 	store.Enqueue(&Job{ID: "ret-2", Type: "return", Return: receipt.ReturnReceipt{InvoiceNumber: "RETUR-2"}})
@@ -166,8 +164,7 @@ func TestWorkerDispatchesDrawerJobsToTheDrawerRenderer(t *testing.T) {
 		return []byte{0x1B, 'p', 0, 25}
 	})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go w.Run(ctx)
 
 	store.Enqueue(&Job{ID: "drawer-1", Type: TypeDrawer})
@@ -189,8 +186,7 @@ func TestWorkerFailsDrawerJobWithoutDrawerRenderer(t *testing.T) {
 		return []byte("sale"), nil
 	})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go w.Run(ctx)
 
 	store.Enqueue(&Job{ID: "drawer-2", Type: TypeDrawer})

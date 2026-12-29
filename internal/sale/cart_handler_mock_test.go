@@ -663,7 +663,7 @@ func TestSaleCartHandler_CheckoutCart_AuditsPayments(t *testing.T) {
 	require.NotNil(t, paymentLog.EntityID, "payment audit must carry the payment id")
 	assert.Equal(t, 102, *paymentLog.EntityID, "payment audit entity_id must be the payment id")
 
-	newVals, ok := paymentLog.NewValues.(map[string]interface{})
+	newVals, ok := paymentLog.NewValues.(map[string]any)
 	require.True(t, ok, "payment audit new_values should be a map")
 	assert.Equal(t, float64(9), newVals["sale_id"], "payment audit sale_id must reference the real sale id")
 	assert.Equal(t, float64(5000), newVals["amount"])

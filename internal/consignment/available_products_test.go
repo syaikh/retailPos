@@ -13,7 +13,7 @@ import (
 // supplier different from the caller's arrangement supplier.  The receipt
 // creates both the consignment_stock ledger and the global product_stock qty,
 // exactly matching a real received-goods flow.
-func seedOtherSupplierStock(t *testing.T, productID, store int) {
+func seedOtherSupplierStock(t *testing.T, productID int, _ int) {
 	t.Helper()
 	ctx := context.Background()
 	otherSvc, _, otherStore := setupArrangement(t, productID)

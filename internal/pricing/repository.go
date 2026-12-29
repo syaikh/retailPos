@@ -450,7 +450,7 @@ func (r *Repository) FindConflicts(ctx context.Context, rule *Rule, excludeID in
 		ORDER BY priority DESC, id ASC
 	`
 
-	var productID, categoryID, brandID interface{}
+	var productID, categoryID, brandID any
 	if rule.ProductID != nil {
 		productID = *rule.ProductID
 	}
@@ -485,7 +485,7 @@ func (r *Repository) GetAll(ctx context.Context, limit, offset int, search strin
 		       allow_combine, is_active, status, effective_from, effective_until, created_at, updated_at
 		FROM pricing_rules WHERE 1=1`
 
-	var args []interface{}
+	var args []any
 	argIdx := 1
 
 	if search != "" {
@@ -799,7 +799,7 @@ func (r *Repository) GetAllForExport(ctx context.Context, storeID *int) ([]Rule,
 		       customer_group_id, store_id, recurrence_days, time_from, time_to,
 		       allow_combine, is_active, status, effective_from, effective_until, created_at, updated_at
 		FROM pricing_rules`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		// A store-scoped caller may export its own rules and the global ones;
 		// never another store's negotiated terms.

@@ -188,8 +188,6 @@ func insertReturnWithItem(ctx context.Context, t *testing.T, repo *Repository, f
 	return ret
 }
 
-func ptrInt(v int) *int { return &v }
-
 func TestRepository_NextReturnNumber(t *testing.T) {
 	_ = shared.TruncateTestData(dbPool)
 	ctx := context.Background()
@@ -263,7 +261,7 @@ func TestRepository_RoundTrip(t *testing.T) {
 	require.NoError(t, tx.Commit(ctx))
 
 	// Read back with and without a store scope.
-	loaded, err := repo.GetReturn(ctx, ptrInt(1), ret.ID)
+	loaded, err := repo.GetReturn(ctx, new(1), ret.ID)
 	require.NoError(t, err)
 	assert.Equal(t, num, loaded.ReturnNumber)
 	assert.Equal(t, ReturnStatusCompleted, loaded.Status)
@@ -275,7 +273,7 @@ func TestRepository_RoundTrip(t *testing.T) {
 	assert.Equal(t, 10000, loaded.Payments[0].Amount)
 	assert.Nil(t, loaded.Approval)
 
-	scoped, err := repo.GetReturn(ctx, ptrInt(2), ret.ID)
+	scoped, err := repo.GetReturn(ctx, new(2), ret.ID)
 	assert.ErrorIs(t, err, ErrReturnNotFound, "another store must not see the return")
 	assert.Nil(t, scoped)
 

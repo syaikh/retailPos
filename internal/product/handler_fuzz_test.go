@@ -25,7 +25,7 @@ func FuzzParseIDs(f *testing.F) {
 		// Reference: independent re-derivation of the documented contract.
 		var want []int
 		seen := make(map[int]bool)
-		for _, token := range strings.Split(raw, ",") {
+		for token := range strings.SplitSeq(raw, ",") {
 			v, err := strconv.Atoi(strings.TrimSpace(token))
 			if err != nil || v <= 0 || seen[v] {
 				continue

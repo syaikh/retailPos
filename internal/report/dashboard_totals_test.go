@@ -23,7 +23,7 @@ type rawStats struct {
 func rawAllTimeStats(ctx context.Context, t *testing.T, storeID *int) rawStats {
 	t.Helper()
 	query := `SELECT COALESCE(SUM(total_amount), 0), COUNT(*) FROM sales WHERE status = 'completed'`
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		query += ` AND (store_id IS NULL OR store_id = $1)`
 		args = append(args, *storeID)
@@ -128,7 +128,7 @@ func insertParityReturnAt(ctx context.Context, t *testing.T, cashierID, shiftID,
 func rawAllTimeNettedStats(ctx context.Context, t *testing.T, storeID *int) rawStats {
 	t.Helper()
 	storeFilter := ""
-	args := []interface{}{}
+	args := []any{}
 	if storeID != nil {
 		storeFilter = ` AND (store_id IS NULL OR store_id = $1)`
 		args = append(args, *storeID)
@@ -295,7 +295,7 @@ func TestRepository_GetAllCompletedSalesStats_MVParity(t *testing.T) {
 
 	var pmID int
 	require.NoError(t, dbPool.QueryRow(ctx, `SELECT id FROM payment_methods WHERE is_active ORDER BY id LIMIT 1`).Scan(&pmID))
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		_, err := dbPool.Exec(ctx,
 			`INSERT INTO sale_payments (sale_id, payment_method_id, payment_method_code, amount)
 			 VALUES ($1, $2, 'CASH', $3)`,

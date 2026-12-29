@@ -33,7 +33,7 @@ func randomHex(n int) string {
 type PreviewState struct {
 	Module   string
 	Schema   schema.ModuleSchema
-	Rows     []map[string]interface{}
+	Rows     []map[string]any
 	Result   *importexport.PreviewResult
 	FileName string
 	UserID   int
@@ -99,7 +99,7 @@ func (e *Engine) Preview(ctx context.Context, module string, filename string, fi
 		return nil, fmt.Errorf("read file: %w", err)
 	}
 
-	var rows []map[string]interface{}
+	var rows []map[string]any
 	if strings.HasSuffix(strings.ToLower(filename), ".xlsx") {
 		wb, err := excelize.OpenReader(bytes.NewReader(data))
 		if err != nil {
@@ -221,7 +221,7 @@ func (e *Engine) isCancelled(ctx context.Context, jobID int64) bool {
 func (e *Engine) executeImport(ctx context.Context, jobID int64, state *PreviewState, adapter importexportshared.Adapter) {
 	repo := adapter.Repository()
 
-	var insertEntities, updateEntities []interface{}
+	var insertEntities, updateEntities []any
 	var mapErrMsgs []string
 	var historyRows []history.RowRecord
 	var historyErrors []history.ErrorRecord

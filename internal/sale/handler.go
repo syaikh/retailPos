@@ -132,7 +132,7 @@ func buildItemsFromSnapshots(snapshots []PriceSnapshot, resolveItems []ResolveIt
 			Subtotal:          lineSubtotal,
 			DPPAmount:         dpp,
 			TaxAmount:         lineTax,
-			Type:              stringPtr(string(snap.Type)),
+			Type:              new(string(snap.Type)),
 			Cost:              snap.Cost,
 			TaxClassID:        snap.TaxClassID,
 			TaxRate:           snap.TaxRate,
@@ -453,7 +453,7 @@ func (h *Handler) respondCompleteParkedSaleError(c *gin.Context, err error) {
 // new_values: it serializes the sale and strips customer-identifying fields
 // (customer_name) so the audit trail does not persist identifiable customer
 // data.
-func scrubSaleAuditPayload(sale interface{}) interface{} {
+func scrubSaleAuditPayload(sale any) any {
 	m := shared.ToJSONMap(sale)
 	if m != nil {
 		shared.ScrubPII(m)
@@ -496,7 +496,7 @@ func (h *Handler) auditSalePaymentsTx(ctx context.Context, tx pgx.Tx, actorID *i
 			Action:      "payment.created",
 			EntityType:  "payment",
 			EntityID:    &p.ID,
-			NewValues:   shared.ToJSONMap(map[string]interface{}{"sale_id": sale.ID, "payment_method": p.PaymentMethodCode, "amount": p.Amount, "reference_number": p.ReferenceNumber}),
+			NewValues:   shared.ToJSONMap(map[string]any{"sale_id": sale.ID, "payment_method": p.PaymentMethodCode, "amount": p.Amount, "reference_number": p.ReferenceNumber}),
 			IPAddress:   middleware.IPAddressFromContext(ctx),
 			UserAgent:   middleware.UserAgentFromContext(ctx),
 			Description: fmt.Sprintf("Recorded %s payment of %d for sale %s", p.PaymentMethodCode, p.Amount, sale.InvoiceNumber),

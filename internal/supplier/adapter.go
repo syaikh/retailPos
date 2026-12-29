@@ -19,11 +19,11 @@ func (a *adapter) ModuleName() string {
 	return "suppliers"
 }
 
-func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]interface{}) []importexportshared.ValidationError {
+func (a *adapter) ValidateBusiness(_ context.Context, _ importexportshared.ModuleSchema, _ []map[string]any) []importexportshared.ValidationError {
 	return nil
 }
 
-func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]interface{}) (interface{}, error) {
+func (a *adapter) MapToEntity(_ context.Context, _ importexportshared.ModuleSchema, row map[string]any) (any, error) {
 	code, _ := row["Code"].(string)
 	if code == "" {
 		return nil, fmt.Errorf("code is required")
@@ -65,7 +65,7 @@ type supplierRepoAdapter struct {
 	repo *Repository
 }
 
-func (r *supplierRepoAdapter) Insert(ctx context.Context, entities []interface{}) (int, error) {
+func (r *supplierRepoAdapter) Insert(ctx context.Context, entities []any) (int, error) {
 	payloads := make([]ImportPayload, 0, len(entities))
 	for _, e := range entities {
 		row := e.(ImportRow)
@@ -83,7 +83,7 @@ func (r *supplierRepoAdapter) Insert(ctx context.Context, entities []interface{}
 	return r.repo.BulkInsertSuppliers(ctx, payloads)
 }
 
-func (r *supplierRepoAdapter) Update(ctx context.Context, entities []interface{}) (int, error) {
+func (r *supplierRepoAdapter) Update(ctx context.Context, entities []any) (int, error) {
 	payloads := make([]ImportPayload, 0, len(entities))
 	for _, e := range entities {
 		row := e.(ImportRow)
@@ -101,14 +101,14 @@ func (r *supplierRepoAdapter) Update(ctx context.Context, entities []interface{}
 	return r.repo.BulkUpdateSuppliers(ctx, payloads)
 }
 
-func (r *supplierRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]interface{}, error) {
+func (r *supplierRepoAdapter) ExportData(ctx context.Context, _ importexportshared.ModuleSchema) ([]map[string]any, error) {
 	suppliers, err := r.repo.GetAllForExport(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]map[string]interface{}, len(suppliers))
+	result := make([]map[string]any, len(suppliers))
 	for i, s := range suppliers {
-		item := map[string]interface{}{
+		item := map[string]any{
 			"Code":        s.Code,
 			"Name":        s.Name,
 			"ContactName": nilStr(s.ContactName),

@@ -3,6 +3,7 @@ package template
 import (
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"retail-pos-system/internal/platform/importexport/schema"
@@ -258,25 +259,11 @@ func buildValidationHint(col schema.ColumnSchema) string {
 	if len(hints) == 0 {
 		return ""
 	}
-	result := hints[0]
-	for _, h := range hints[1:] {
-		result += "; " + h
-	}
-	return result
+	return strings.Join(hints, "; ")
 }
 
 func joinStrings(s []string) string {
-	if len(s) == 0 {
-		return ""
-	}
-	if len(s) == 1 {
-		return s[0]
-	}
-	result := s[0]
-	for _, v := range s[1:] {
-		result += ", " + v
-	}
-	return result
+	return strings.Join(s, ", ")
 }
 
 func (e *Engine) createDataSheet(wb *excelize.File, s schema.ModuleSchema, sheet string, refData map[string][]string, cs columnStyles) error {

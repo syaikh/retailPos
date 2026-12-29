@@ -24,7 +24,7 @@ func parseIDs(raw string) []int {
 	}
 	seen := make(map[int]bool)
 	var ids []int
-	for _, s := range strings.Split(raw, ",") {
+	for s := range strings.SplitSeq(raw, ",") {
 		s = strings.TrimSpace(s)
 		if s == "" {
 			continue
