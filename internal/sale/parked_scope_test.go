@@ -77,20 +77,20 @@ func setupParkedScopeRouter(t *testing.T, role string, userID int) (*gin.Engine,
 // pricing) for the given product, mirroring what the cashier/manager completes.
 func parkedCompleteSale(invoice string, cashierID, prodID int) (*Sale, []Item, []CreatePaymentRequest) {
 	return &Sale{
-			InvoiceNumber: invoice,
-			CashierID:     cashierID,
-			Subtotal:      10000,
-			TotalAmount:   10000,
-			PaymentMethod: "CASH",
-			Status:        "completed",
-		}, []Item{{
-			ProductID: prodID,
-			Quantity:  1,
-			UnitPrice: 10000,
-			Subtotal:  10000,
-			DPPAmount: 10000,
-			TaxAmount: 0,
-		}}, []CreatePaymentRequest{{PaymentMethodCode: "CASH", Amount: 10000}}
+		InvoiceNumber: invoice,
+		CashierID:     cashierID,
+		Subtotal:      10000,
+		TotalAmount:   10000,
+		PaymentMethod: "CASH",
+		Status:        "completed",
+	}, []Item{{
+		ProductID: prodID,
+		Quantity:  1,
+		UnitPrice: 10000,
+		Subtotal:  10000,
+		DPPAmount: 10000,
+		TaxAmount: 0,
+	}}, []CreatePaymentRequest{{PaymentMethodCode: "CASH", Amount: 10000}}
 }
 
 // TestSaleRepository_ParkedSaleOwnerScopeIDOR proves the repository enforces
