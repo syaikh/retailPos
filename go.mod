@@ -1,6 +1,6 @@
 module retail-pos-system
 
-go 1.26.1
+go 1.27.5
 
 require (
 	github.com/dgraph-io/ristretto v0.2.0

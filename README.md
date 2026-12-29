@@ -117,7 +117,7 @@ Retail POS System is a modern Point of Sale (POS) application for retail stores 
 
 ```bash
 # Backend
-go version  # 1.26+ (see go.mod)
+go version  # 1.27.5+ (see go.mod)
 
 # Frontend
 cd web && npm install
